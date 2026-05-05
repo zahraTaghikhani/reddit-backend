@@ -25,8 +25,11 @@ app.get('/test', (req, res) => {
 
 app.use('/users', userRouter);
 
-app.use(notFoundHandler);
+app.get('/health', (req, res) => {
+  res.status(200).json({ success: true });
+});
 
+app.use(notFoundHandler);
 app.use(globalErrorHandler);
 
 module.exports = app;
