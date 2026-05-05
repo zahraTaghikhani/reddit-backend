@@ -6,6 +6,8 @@ const requestIdMiddleware = require('./middlewares/requestId.middleware');
 const httpLogger = require('./middlewares/logger.middleware');
 
 const userRouter = require('./routes/user/user.routes');
+const notFoundHandler = require('./middlewares/notFound.middleware');
+const globalErrorHandler = require('./middlewares/errorHandler.middleware');
 
 const app = express();
 
@@ -22,5 +24,9 @@ app.get('/test', (req, res) => {
 });
 
 app.use('/users', userRouter);
+
+app.use(notFoundHandler);
+
+app.use(globalErrorHandler);
 
 module.exports = app;

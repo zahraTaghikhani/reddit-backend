@@ -1,5 +1,6 @@
 const asyncHandler = require('express-async-handler');
 const User = require('../models/user.schema');
+const AppError = require('../errors/AppError');
 
 async function createUser(req, res) {
   const { name, email } = req.body;
@@ -19,13 +20,7 @@ async function getUserById(req, res) {
   const user = await User.findById(id);
 
   if (!user) {
-    return res.status(404).json({
-      success: false,
-      data: null,
-      error: {
-        message: 'User not found',
-      },
-    });
+    throw new AppError('NOT_FOUND', 'User not found', 404);
   }
 
   return res.json({

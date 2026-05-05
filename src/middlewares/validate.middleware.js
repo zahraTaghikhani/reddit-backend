@@ -1,19 +1,23 @@
+const AppError = require('../errors/AppError');
+
 function validate(schema) {
   return (req, res, next) => {
-    const result = schema.safeParse(req.body);
+    try {
+      req.body = schema.parse(req.body);
+      next();
+    } catch (err) {
+      if (err.name === 'ZodError') {
+        return next(
+          new AppError(
+            'VALIDATION_ERROR',
+            err.errors.map((e) => e.message).join(', '),
+            400,
+          ),
+        );
+      }
 
-    if (!result.success) {
-      return res.status(400).json({
-        success: false,
-        data: null,
-        error: {
-          message: result.error.issues[0].message,
-        },
-      });
+      next(err);
     }
-
-    req.body = result.data;
-    next();
   };
 }
 
