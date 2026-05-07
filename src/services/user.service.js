@@ -27,6 +27,24 @@ async function createUser(userData) {
   return safeUser;
 }
 
+async function getUserById(userId) {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new AppError('NOT_FOUND', 'User not found', 404);
+  }
+
+  const safeUser = {
+    id: user._id,
+    username: user.username,
+    role: user.role,
+    createdAt: user.createdAt,
+  };
+
+  return safeUser;
+}
+
 module.exports = {
   createUser,
+  getUserById,
 };

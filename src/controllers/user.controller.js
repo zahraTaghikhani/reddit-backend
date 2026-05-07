@@ -16,17 +16,12 @@ async function createUser(req, res) {
 }
 
 async function getUserById(req, res) {
-  const id = req.params.id;
-  const user = await User.findById(id);
-
-  if (!user) {
-    throw new AppError('NOT_FOUND', 'User not found', 404);
-  }
+  const safeUser = await userService.getUserById(req.params.id);
 
   return res.json({
     success: true,
     data: {
-      user,
+      user: safeUser,
     },
     error: null,
   });
