@@ -1,7 +1,7 @@
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
-const mongoSanitize = require('mongo-sanitize');
+const mongoSanitize = require('express-mongo-sanitize');
 
 const requestIdMiddleware = require('./middlewares/requestId.middleware');
 const httpLogger = require('./middlewares/logger.middleware');
