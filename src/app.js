@@ -1,6 +1,7 @@
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
+const mongoSanitize = require('mongo-sanitize');
 
 const requestIdMiddleware = require('./middlewares/requestId.middleware');
 const httpLogger = require('./middlewares/logger.middleware');
@@ -18,6 +19,8 @@ app.use(helmet());
 app.use(cors());
 
 app.use(express.json());
+
+app.use(mongoSanitize());
 
 app.get('/test', (req, res) => {
   res.json({ id: req.id });
