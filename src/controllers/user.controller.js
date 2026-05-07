@@ -1,18 +1,35 @@
 const asyncHandler = require('express-async-handler');
+const bcrypt = require('bcryptjs');
+
 const User = require('../models/user.schema');
 const AppError = require('../errors/AppError');
 
 async function createUser(req, res) {
-  const { name, email } = req.body;
+  const { username, password, role } = req.body;
+
+  const salt = await bcrypt.genSalt(12);
+  const passwordHash = await bcrypt.hash(password, salt);
 
   const user = new User({
-    name,
-    email,
+    username,
+    passwordHash,
+    role,
   });
 
   await user.save();
 
-  return res.status(201).json({ success: true, data: { user }, error: null });
+  const safeUser = {
+    id: user._id,
+    username: user.username,
+    role: user.role,
+    createdAt: user.createdAt,
+  };
+
+  return res.status(201).json({
+    success: true,
+    data: { user: safeUser },
+    error: null,
+  });
 }
 
 async function getUserById(req, res) {
