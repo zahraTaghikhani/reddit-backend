@@ -1,6 +1,8 @@
 const bcrypt = require('bcryptjs');
 
 const User = require('../models/user.schema');
+const { toSafeUser } = require('../modules/user/user.mapper');
+
 const AppError = require('../errors/AppError');
 
 async function createUser(userData) {
@@ -17,14 +19,7 @@ async function createUser(userData) {
 
   await user.save();
 
-  const safeUser = {
-    id: user._id,
-    username: user.username,
-    role: user.role,
-    createdAt: user.createdAt,
-  };
-
-  return safeUser;
+  return toSafeUser(user);
 }
 
 async function getUserById(userId) {
@@ -34,14 +29,7 @@ async function getUserById(userId) {
     throw new AppError('NOT_FOUND', 'User not found', 404);
   }
 
-  const safeUser = {
-    id: user._id,
-    username: user.username,
-    role: user.role,
-    createdAt: user.createdAt,
-  };
-
-  return safeUser;
+  return toSafeUser(user);
 }
 
 module.exports = {
