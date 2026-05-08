@@ -59,3 +59,40 @@ describe('createUser', () => {
     expect(User.create).not.toHaveBeenCalled();
   });
 });
+
+describe('getUserById', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  // 1. User found
+  it('should return user if found', async () => {
+    const mockUser = {
+      _id: '123',
+      username: 'testuser',
+      role: 'user',
+      createdAt: new Date(),
+    };
+
+    User.findById.mockResolvedValue(mockUser);
+
+    const result = await getUserById('123');
+
+    const expected = {
+      id: '123',
+      username: 'testuser',
+      role: 'user',
+      createdAt: mockUser.createdAt,
+    };
+
+    expect(User.findById).toHaveBeenCalledWith('123');
+    expect(result).toEqual(expected);
+  });
+
+  // 2. User not found
+  it('should throw error if user not found', async () => {
+    User.findById.mockResolvedValue(null);
+
+    await expect(getUserById('unknownId')).rejects.toThrow('User not found');
+  });
+});
