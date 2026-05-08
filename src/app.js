@@ -6,7 +6,8 @@ const mongoSanitize = require('express-mongo-sanitize');
 const requestIdMiddleware = require('./middlewares/requestId.middleware');
 const httpLogger = require('./middlewares/logger.middleware');
 
-const userRouter = require('./routes/user/user.routes');
+const userRouter = require('./routes/user.routes');
+
 const notFoundHandler = require('./middlewares/notFound.middleware');
 const globalErrorHandler = require('./middlewares/errorHandler.middleware');
 
