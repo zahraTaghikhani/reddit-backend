@@ -8,6 +8,11 @@ const AppError = require('../errors/AppError');
 async function createUser(userData) {
   const { username, password, role } = userData;
 
+  const existingUser = await User.findOne({ username });
+  if (existingUser) {
+    throw new AppError('USER_ALREADY_EXISTS', 'Username already taken', 409);
+  }
+
   const salt = await bcrypt.genSalt(12);
   const passwordHash = await bcrypt.hash(password, salt);
 
