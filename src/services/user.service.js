@@ -16,13 +16,7 @@ async function createUser(userData) {
   const salt = await bcrypt.genSalt(12);
   const passwordHash = await bcrypt.hash(password, salt);
 
-  const user = new User({
-    username,
-    passwordHash,
-    role,
-  });
-
-  await user.save();
+  const user = await User.create({ username, passwordHash, role });
 
   return toSafeUser(user);
 }
