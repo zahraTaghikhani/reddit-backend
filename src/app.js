@@ -6,7 +6,7 @@ const mongoSanitize = require('express-mongo-sanitize');
 const requestIdMiddleware = require('./middlewares/requestId.middleware');
 const httpLogger = require('./middlewares/logger.middleware');
 
-const userRouter = require('./routes/user.routes');
+const apiRoutes = require('./routes/api.routes');
 
 const notFoundHandler = require('./middlewares/notFound.middleware');
 const globalErrorHandler = require('./middlewares/errorHandler.middleware');
@@ -23,15 +23,11 @@ app.use(express.json());
 
 app.use(mongoSanitize());
 
-app.get('/test', (req, res) => {
-  res.json({ id: req.id });
-});
-
-app.use('/users', userRouter);
-
 app.get('/health', (req, res) => {
   res.status(200).json({ success: true });
 });
+
+app.use('/api/v1', apiRoutes);
 
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
