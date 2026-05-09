@@ -1,9 +1,11 @@
 const crypto = require('crypto');
 
 const User = require('../models/user.schema');
+
 const bcryptUtil = require('../utils/bcrypt.util');
 const jwtUtil = require('../utils/jwt.util');
 const cryptoUtil = require('../utils/crypto.util');
+
 const { toSafeUser } = require('../modules/user/user.mapper');
 
 async function register(userData) {
@@ -35,6 +37,7 @@ async function register(userData) {
   const accessToken = jwtUtil.generateAccessToken({
     sub: user._id,
     role: user.role,
+    sid: sessionId,
   });
 
   return {
