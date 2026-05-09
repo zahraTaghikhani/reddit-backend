@@ -12,4 +12,10 @@ router.post(
   authController.register,
 );
 
+router.post(
+  '/login',
+  validate(userSchemas.authCredentialsSchema),
+  authController.login,
+);
+
 module.exports = router;
