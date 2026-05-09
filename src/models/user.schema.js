@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 
+const bcryptUtil = require('../utils/bcrypt.util');
+
 const SessionSchema = new mongoose.Schema(
   {
     sessionId: {
@@ -86,6 +88,13 @@ const UserSchema = new mongoose.Schema({
     default: [],
   },
 });
+
+UserSchema.methods.isValidPassword = async function (password) {
+  return bcryptUtil.compareRawDataWithHashedVersion(
+    password,
+    this.passwordHash,
+  );
+};
 
 const User = mongoose.model('User', UserSchema);
 
