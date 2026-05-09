@@ -2,6 +2,8 @@ const crypto = require('crypto');
 
 const User = require('../models/user.schema');
 
+const AppError = require('../errors/AppError');
+
 const bcryptUtil = require('../utils/bcrypt.util');
 const jwtUtil = require('../utils/jwt.util');
 const cryptoUtil = require('../utils/crypto.util');
