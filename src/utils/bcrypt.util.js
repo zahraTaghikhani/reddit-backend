@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 async function hashData(data, saltRounds = 12) {
   const hashedData = await bcrypt.hash(data, saltRounds);
