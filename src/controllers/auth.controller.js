@@ -21,6 +21,22 @@ async function register(req, res) {
   });
 }
 
+async function login(req, res) {
+  const { user, refreshToken, accessToken } = await authService.login(req.body);
+
+  res.cookie('refreshToken', refreshToken, authConfig.refreshCookie);
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      accessToken,
+      user,
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   register: asyncHandler(register),
+  login: asyncHandler(login),
 };
