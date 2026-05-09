@@ -49,6 +49,49 @@ async function register(userData) {
   };
 }
 
+async function login({ username, password }) {
+  const user = await User.findOne({ username });
+
+  if (!user) {
+    throw new AppError('INVALID_CREDENTIALS', 'Invalid credentials', 401);
+  }
+
+  authHelpers.checkAccountLock(user);
+
+  const isPasswordValid = await user.isValidPassword(password);
+
+  if (!isPasswordValid) {
+    await authHelpers.registerFailedLogin(user);
+    throw new AppError('INVALID_CREDENTIALS', 'Invalid credentials', 401);
+  }
+
+  authHelpers.resetLoginAttempts(user);
+
+  user.lastLoginAt = new Date();
+
+  const refreshToken = cryptoUtil.generateRefreshToken();
+  const refreshTokenHash = cryptoUtil.hashToken(refreshToken);
+
+  const sessionId = authHelpers.addSession(user, refreshTokenHash);
+
+  const accessToken = jwtUtil.generateAccessToken({
+    sub: user._id,
+    role: user.role,
+    sid: sessionId,
+  });
+
+  await user.save();
+
+  return {
+    user: toSafeUser(user),
+    accessToken,
+    refreshToken,
+  };
+}
+
+const authHelpers = require('./auth.helpers');
+
 module.exports = {
   register,
+  login,
 };
