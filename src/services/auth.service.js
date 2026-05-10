@@ -70,19 +70,25 @@ async function login({ username, password }) {
   authUtil.resetLoginAttempts(user);
 
   user.lastLoginAt = new Date();
+  await user.save();
+
+  const sessionId = crypto.randomUUID();
 
   const refreshToken = cryptoUtil.generateRefreshToken();
   const refreshTokenHash = cryptoUtil.hashToken(refreshToken);
 
-  const sessionId = authUtil.addSession(user, refreshTokenHash);
+  await Session.create({
+    sessionId,
+    userId: user._id,
+    refreshTokenHash,
+    expiresAt: tokenUtil.getRefreshTokenExpiry(),
+  });
 
   const accessToken = jwtUtil.generateAccessToken({
     sub: user._id,
     role: user.role,
     sid: sessionId,
   });
-
-  await user.save();
 
   return {
     user: toSafeUser(user),
