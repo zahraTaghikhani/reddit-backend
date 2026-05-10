@@ -27,9 +27,13 @@ function resetLoginAttempts(user) {
   user.lockUntil = null;
 }
 
+function getRefreshTokenExpiry() {
+  return new Date(Date.now() + authConfig.refreshTokenTtlMs);
+}
+
 module.exports = {
   checkAccountLock,
   registerFailedLogin,
   resetLoginAttempts,
-  addSession,
+  getRefreshTokenExpiry,
 };
