@@ -2,32 +2,6 @@ const mongoose = require('mongoose');
 
 const bcryptUtil = require('../utils/bcrypt.util');
 
-const SessionSchema = new mongoose.Schema(
-  {
-    sessionId: {
-      type: String,
-      required: true,
-      trim: true,
-      unique: true,
-    },
-    refreshTokenHash: {
-      type: String,
-      required: true,
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now,
-      immutable: true,
-    },
-    lastUsedAt: {
-      type: Date,
-      default: Date.now,
-      required: true,
-    },
-  },
-  { _id: false },
-);
-
 const UserSchema = new mongoose.Schema({
   // Core identity
   username: {
@@ -80,12 +54,6 @@ const UserSchema = new mongoose.Schema({
   lastLoginAt: {
     type: Date,
     default: null,
-  },
-
-  // Refresh-token based session management (per device)
-  sessions: {
-    type: [SessionSchema],
-    default: [],
   },
 });
 
