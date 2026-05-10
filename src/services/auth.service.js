@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 
 const User = require('../models/user.model');
+const Session = require('../models/session.model');
 
 const AppError = require('../errors/AppError');
 
@@ -11,31 +12,31 @@ const cryptoUtil = require('../utils/crypto.util');
 
 const { toSafeUser } = require('../modules/user/user.mapper');
 
-async function register(userData) {
-  const existingUser = await User.findOne({ username: userData.username });
+async function register({ username, password }) {
+  const existingUser = await User.findOne({ username }).lean();
   if (existingUser) {
     throw new AppError('USER_ALREADY_EXISTS', 'Username already taken', 409);
   }
 
-  const hashedPassword = await bcryptUtil.hashData(userData.password);
+  const hashedPassword = await bcryptUtil.hashData(password);
+
+  const user = await User.create({
+    username,
+    passwordHash: hashedPassword,
+    lastLoginAt: new Date(),
+  });
 
   const sessionId = crypto.randomUUID();
 
   const refreshToken = cryptoUtil.generateRefreshToken();
   const refreshTokenHash = cryptoUtil.hashToken(refreshToken);
 
-  const user = new User({
-    username: userData.username,
-    passwordHash: hashedPassword,
-    sessions: [
-      {
-        sessionId,
-        refreshTokenHash,
-      },
-    ],
+  await Session.create({
+    sessionId,
+    userId: user._id,
+    refreshTokenHash,
+    expiresAt: tokenUtil.getRefreshTokenExpiry(),
   });
-
-  await user.save();
 
   const accessToken = jwtUtil.generateAccessToken({
     sub: user._id,
