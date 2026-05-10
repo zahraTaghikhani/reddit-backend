@@ -4,6 +4,7 @@ const User = require('../models/user.model');
 
 const AppError = require('../errors/AppError');
 
+const authUtil = require('../utils/auth.util');
 const bcryptUtil = require('../utils/bcrypt.util');
 const jwtUtil = require('../utils/jwt.util');
 const cryptoUtil = require('../utils/crypto.util');
@@ -56,23 +57,23 @@ async function login({ username, password }) {
     throw new AppError('INVALID_CREDENTIALS', 'Invalid credentials', 401);
   }
 
-  authHelpers.checkAccountLock(user);
+  authUtil.checkAccountLock(user);
 
   const isPasswordValid = await user.isValidPassword(password);
 
   if (!isPasswordValid) {
-    await authHelpers.registerFailedLogin(user);
+    await authUtil.registerFailedLogin(user);
     throw new AppError('INVALID_CREDENTIALS', 'Invalid credentials', 401);
   }
 
-  authHelpers.resetLoginAttempts(user);
+  authUtil.resetLoginAttempts(user);
 
   user.lastLoginAt = new Date();
 
   const refreshToken = cryptoUtil.generateRefreshToken();
   const refreshTokenHash = cryptoUtil.hashToken(refreshToken);
 
-  const sessionId = authHelpers.addSession(user, refreshTokenHash);
+  const sessionId = authUtil.addSession(user, refreshTokenHash);
 
   const accessToken = jwtUtil.generateAccessToken({
     sub: user._id,
@@ -88,8 +89,6 @@ async function login({ username, password }) {
     refreshToken,
   };
 }
-
-const authHelpers = require('./auth.helpers');
 
 module.exports = {
   register,
