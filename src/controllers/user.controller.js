@@ -1,9 +1,6 @@
 const asyncHandler = require('express-async-handler');
 
-const User = require('../models/user.schema');
 const userService = require('../services/user.service');
-
-const AppError = require('../errors/AppError');
 
 async function createUser(req, res) {
   const safeUser = await userService.createUser(req.body);

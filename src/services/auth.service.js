@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 
-const User = require('../models/user.schema');
+const User = require('../models/user.model');
 
 const AppError = require('../errors/AppError');
 

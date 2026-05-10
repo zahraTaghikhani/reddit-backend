@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 
-const User = require('../models/user.schema');
+const User = require('../models/user.model');
 const { toSafeUser } = require('../modules/user/user.mapper');
 
 const AppError = require('../errors/AppError');
