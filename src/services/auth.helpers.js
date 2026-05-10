@@ -1,4 +1,3 @@
-const crypto = require('crypto');
 const AppError = require('../errors/AppError');
 
 const authConfig = require('../config/auth.config');
@@ -26,24 +25,6 @@ async function registerFailedLogin(user) {
 function resetLoginAttempts(user) {
   user.failedLoginAttempts = 0;
   user.lockUntil = null;
-}
-
-function addSession(user, refreshTokenHash) {
-  const sessionId = crypto.randomUUID();
-
-  // enforce session count limit
-  user.sessions.sort((a, b) => a.createdAt - b.createdAt);
-
-  if (user.sessions.length >= authConfig.maxSessions) {
-    user.sessions.shift(); // remove oldest session
-  }
-
-  user.sessions.push({
-    sessionId,
-    refreshTokenHash,
-  });
-
-  return sessionId;
 }
 
 module.exports = {
