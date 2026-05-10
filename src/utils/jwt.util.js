@@ -1,10 +1,11 @@
 const jwt = require('jsonwebtoken');
 
-function generateAccessToken({ id, role }) {
+function generateAccessToken({ id, role, sessionId }) {
   return jwt.sign(
     {
       sub: id,
       role,
+      sid: sessionId,
     },
     process.env.SECRET_ACCESS_KEY,
     {
