@@ -97,7 +97,46 @@ async function login({ username, password }) {
   };
 }
 
+const refreshSession = async (refreshToken) => {
+  if (!refreshToken) {
+    throw new AppError(
+      'REFRESH_TOKEN_REQUIRED',
+      'Refresh token is required',
+      400,
+    );
+  }
+
+  const incomingHash = cryptoUtil.hashToken(refreshToken);
+
+  const session = await Session.findOne({ refreshTokenHash: incomingHash });
+
+  if (!session) {
+    throw new AppError(
+      'INVALID_REFRESH_TOKEN',
+      'Refresh token is invalid',
+      401,
+    );
+  }
+
+  if (session.expiresAt < new Date()) {
+    await session.deleteOne(); // Cleanup expired session
+    throw new AppError(
+      'REFRESH_TOKEN_EXPIRED',
+      'Refresh token is expired',
+      401,
+    );
+  }
+
+  const accessToken = jwtUtil.generateAccessToken({
+    userId: session.userId,
+    sessionId: session._id,
+  });
+
+  return accessToken;
+};
+
 module.exports = {
   register,
   login,
+  refreshSession,
 };
