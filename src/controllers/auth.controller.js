@@ -36,7 +36,22 @@ async function login(req, res) {
   });
 }
 
+async function refreshSession(req, res) {
+  const accessToken = await authService.refreshSession(
+    req.cookies.refreshToken,
+  );
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      accessToken,
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   register: asyncHandler(register),
   login: asyncHandler(login),
+  refreshSession: asyncHandler(refreshSession),
 };
