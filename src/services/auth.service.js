@@ -35,7 +35,7 @@ async function register({ username, password }) {
     sessionId,
     userId: user._id,
     refreshTokenHash,
-    expiresAt: tokenUtil.getRefreshTokenExpiry(),
+    expiresAt: authUtil.getRefreshTokenExpiry(),
   });
 
   const accessToken = jwtUtil.generateAccessToken({
@@ -81,7 +81,7 @@ async function login({ username, password }) {
     sessionId,
     userId: user._id,
     refreshTokenHash,
-    expiresAt: tokenUtil.getRefreshTokenExpiry(),
+    expiresAt: authUtil.getRefreshTokenExpiry(),
   });
 
   const accessToken = jwtUtil.generateAccessToken({
