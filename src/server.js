@@ -10,28 +10,38 @@ const logger = require('./utils/logger');
 const server = http.createServer(app);
 
 async function startServer() {
-  try {
-    try {
-      await connectDB(process.env.MONGO_URI);
-    } catch (err) {
-      logger.warn({
-        message: 'MongoDB unavailable, starting server without DB',
-        error: err.message,
-      });
-    }
-
-    server.listen(process.env.PORT, () => {
-      logger.info(`🚀 Server running on port ${process.env.PORT}`);
-    });
-  } catch (err) {
-    logger.error({
-      message: 'Startup failed',
-      error: err.message,
-      stack: err.stack,
-    });
-
-    process.exit(1);
+  if (!process.env.PORT) {
+    throw new Error('PORT is not defined');
   }
+
+  if (!process.env.MONGO_URI) {
+    logger.warn('MONGO_URI not defined');
+  }
+
+  try {
+    await connectDB(process.env.MONGO_URI);
+  } catch (err) {
+    logger.warn({
+      message: 'MongoDB unavailable, starting server without DB',
+      error: err.message,
+    });
+  }
+
+  server.listen(process.env.PORT, () => {
+    logger.info({
+      message: '🚀 Server running',
+      port: process.env.PORT,
+      pid: process.pid,
+    });
+  });
 }
 
-startServer();
+startServer().catch((err) => {
+  logger.fatal({
+    message: 'Startup failed',
+    error: err.message,
+    stack: err.stack,
+  });
+
+  process.exit(1);
+});
