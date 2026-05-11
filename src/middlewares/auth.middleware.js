@@ -92,7 +92,7 @@ const authMiddleware = async (req, res, next) => {
     }
 
     req.user = {
-      id: String(user._id),
+      sub: String(user._id),
       role: user.role,
       sessionId,
     };
