@@ -8,11 +8,7 @@ function validate(schema) {
     } catch (err) {
       if (err.name === 'ZodError') {
         return next(
-          new AppError(
-            'VALIDATION_ERROR',
-            err.errors.map((e) => e.message).join(', '),
-            400,
-          ),
+          new AppError('VALIDATION_ERROR', err.errors[0].message, 400),
         );
       }
 
