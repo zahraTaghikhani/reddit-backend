@@ -78,9 +78,26 @@ async function logout(req, res) {
   });
 }
 
+async function logoutAll(req, res) {
+  const userId = req.user.sub;
+
+  await authService.logoutAll(userId);
+
+  res.clearCookie('refreshToken', authConfig.refreshCookie);
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      message: 'Logged out from all devices.',
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   register: asyncHandler(register),
   login: asyncHandler(login),
   refreshSession: asyncHandler(refreshSession),
   logout: asyncHandler(logout),
+  logoutAll: asyncHandler(logoutAll),
 };

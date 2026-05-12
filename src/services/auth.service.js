@@ -182,9 +182,16 @@ async function logout(refreshToken) {
   return { success: true };
 }
 
+async function logoutAll(userId) {
+  await Session.deleteMany({ userId });
+
+  return { success: true };
+}
+
 module.exports = {
   register,
   login,
   refreshSession,
   logout,
+  logoutAll,
 };
