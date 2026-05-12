@@ -52,8 +52,35 @@ async function refreshSession(req, res) {
   });
 }
 
+async function logout(req, res) {
+  const refreshToken = req.cookies?.refreshToken;
+
+  if (!refreshToken) {
+    return res.status(200).json({
+      success: true,
+      data: {
+        message: 'Already logged out.',
+      },
+      error: null,
+    });
+  }
+
+  await authService.logout(refreshToken);
+
+  res.clearCookie('refreshToken', authConfig.refreshCookie);
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      message: 'Logged out successfully',
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   register: asyncHandler(register),
   login: asyncHandler(login),
   refreshSession: asyncHandler(refreshSession),
+  logout: asyncHandler(logout),
 };

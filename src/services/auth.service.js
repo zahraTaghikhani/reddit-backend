@@ -175,8 +175,16 @@ const refreshSession = async (refreshToken) => {
   };
 };
 
+async function logout(refreshToken) {
+  const incomingHash = cryptoUtil.hashToken(refreshToken);
+  await Session.deleteOne({ refreshTokenHash: incomingHash });
+
+  return { success: true };
+}
+
 module.exports = {
   register,
   login,
   refreshSession,
+  logout,
 };
