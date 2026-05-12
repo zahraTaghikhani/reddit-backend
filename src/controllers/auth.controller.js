@@ -37,9 +37,11 @@ async function login(req, res) {
 }
 
 async function refreshSession(req, res) {
-  const accessToken = await authService.refreshSession(
-    req.cookies.refreshToken,
+  const { accessToken, refreshToken } = await authService.refreshSession(
+    req.cookies?.refreshToken,
   );
+
+  res.cookie('refreshToken', refreshToken, authConfig.refreshCookie);
 
   return res.status(200).json({
     success: true,

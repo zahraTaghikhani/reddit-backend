@@ -25,6 +25,13 @@ const SessionSchema = new mongoose.Schema({
     required: true,
   },
 
+  // Hashed previours refresh token stored for reuse detection
+  previousTokenHash: {
+    type: String,
+    default: null,
+    index: true,
+  },
+
   // When this session was originally created
   createdAt: {
     type: Date,

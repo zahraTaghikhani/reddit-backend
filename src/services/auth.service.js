@@ -107,32 +107,72 @@ const refreshSession = async (refreshToken) => {
   }
 
   const incomingHash = cryptoUtil.hashToken(refreshToken);
+  const now = new Date();
 
-  const session = await Session.findOne({ refreshTokenHash: incomingHash });
+  const newRefreshToken = cryptoUtil.generateRefreshToken();
+  const newHash = cryptoUtil.hashToken(newRefreshToken);
+
+  // Atomic refresh token rotation
+  const session = await Session.findOneAndUpdate(
+    {
+      refreshTokenHash: incomingHash,
+      expiresAt: { $gt: now },
+    },
+    {
+      $set: {
+        refreshTokenHash: newHash,
+        previousTokenHash: incomingHash,
+        lastUsedAt: now,
+      },
+    },
+    {
+      new: true,
+    },
+  );
 
   if (!session) {
-    throw new AppError(
-      'INVALID_REFRESH_TOKEN',
-      'Refresh token is invalid',
-      401,
-    );
+    // Token expired
+    const expiredSession = await Session.findOne({
+      refreshTokenHash: incomingHash,
+      expiresAt: { $lte: now },
+    });
+
+    if (expiredSession) {
+      await expiredSession.deleteOne();
+
+      throw new AppError('REFRESH_TOKEN_EXPIRED', 'Refresh token expired', 401);
+    }
+
+    // Reuse detection
+    const reusedSession = await Session.findOne({
+      previousTokenHash: incomingHash,
+    });
+
+    if (reusedSession) {
+      await Session.deleteMany({ userId: reusedSession.userId });
+
+      throw new AppError(
+        'REFRESH_TOKEN_REUSE_DETECTED',
+        'Refresh token reuse detected. All sessions revoked.',
+        401,
+      );
+    }
+
+    throw new AppError('INVALID_REFRESH_TOKEN', 'Invalid refresh token', 401);
   }
 
-  if (session.expiresAt < new Date()) {
-    await session.deleteOne(); // Cleanup expired session
-    throw new AppError(
-      'REFRESH_TOKEN_EXPIRED',
-      'Refresh token is expired',
-      401,
-    );
-  }
+  const user = await User.findById(session.userId).select('role');
 
   const accessToken = jwtUtil.generateAccessToken({
-    userId: session.userId,
-    sessionId: session._id,
+    sub: session.userId,
+    role: user.role,
+    sid: session._id,
   });
 
-  return accessToken;
+  return {
+    accessToken,
+    refreshToken: newRefreshToken,
+  };
 };
 
 module.exports = {
