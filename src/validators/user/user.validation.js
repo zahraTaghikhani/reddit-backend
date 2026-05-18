@@ -1,6 +1,6 @@
 const { z } = require('zod');
 
-const usernameSchema = z
+const usernameRules = z
   .string({
     required_error: 'Username is required',
     invalid_type_error: 'Username must be a string',
@@ -15,17 +15,19 @@ const usernameSchema = z
   )
   .transform((v) => v.toLowerCase());
 
-const passwordSchema = z
-  .string({
-    required_error: 'Password is required',
-    invalid_type_error: 'Password must be a string',
-  })
-  .min(1, 'Password is required')
-  .min(8, 'Password must be at least 8 characters long')
-  .max(128, 'Password must be at most 128 characters long');
+const passwordRules = (label) =>
+  z
+    .string({
+      required_error: `${label} is required`,
+      invalid_type_error: `${label} must be a string`,
+    })
+    .min(1, `${label} is required`)
+    .min(8, `${label} must be at least 8 characters long`)
+    .max(128, `${label} must be at most 128 characters long`);
 
-const roleSchema = z
+const roleRules = z
   .string({
+    required_error: 'Role is required',
     invalid_type_error: 'Role must be a string',
   })
   .trim()
@@ -35,15 +37,13 @@ const roleSchema = z
   })
   .optional();
 
-const authCredentialsSchema = z
-  .object({
-    username: usernameSchema,
-    password: passwordSchema,
-  })
-  .strict();
+const authCredentialsSchema = z.object({
+  username: usernameRules,
+  password: passwordRules('Password'),
+});
 
 const createUserSchema = authCredentialsSchema.extend({
-  role: roleSchema,
+  role: roleRules,
 });
 
 module.exports = { createUserSchema, authCredentialsSchema };
