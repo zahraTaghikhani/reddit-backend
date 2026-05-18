@@ -188,10 +188,47 @@ async function logoutAll(userId) {
   return { success: true };
 }
 
+async function changePassword({ userId, currentPassword, newPassword }) {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new AppError('USER_NOT_FOUND', 'User does not exist', 404);
+  }
+
+  const isPasswordValid = await user.isValidPassword(currentPassword);
+
+  if (!isPasswordValid) {
+    throw new AppError(
+      'INVALID_CURRENT_PASSWORD',
+      'Current password is invalid',
+      400,
+    );
+  }
+
+  const isSamePassword = await user.isValidPassword(newPassword);
+
+  if (isSamePassword) {
+    throw new AppError(
+      'PASSWORD_SAME_AS_CURRENT',
+      'New password must be different',
+      400,
+    );
+  }
+
+  const newHash = await bcryptUtil.hashData(newPassword, 12);
+  user.passwordHash = newHash;
+  await user.save();
+
+  await Session.deleteMany({ userId });
+
+  return true;
+}
+
 module.exports = {
   register,
   login,
   refreshSession,
   logout,
   logoutAll,
+  changePassword,
 };

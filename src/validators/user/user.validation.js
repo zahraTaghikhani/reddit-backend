@@ -46,4 +46,13 @@ const createUserSchema = authCredentialsSchema.extend({
   role: roleRules,
 });
 
-module.exports = { createUserSchema, authCredentialsSchema };
+const changePasswordSchema = z.object({
+  currentPassword: passwordRules('Current password'),
+  newPassword: passwordRules('New password'),
+});
+
+module.exports = {
+  createUserSchema,
+  authCredentialsSchema,
+  changePasswordSchema,
+};

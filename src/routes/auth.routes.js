@@ -25,6 +25,13 @@ router.post('/refresh', authController.refreshSession);
 router.post('/logout', authController.logout);
 router.post('/logout-all', authMiddleware, authController.logoutAll);
 
+router.post(
+  '/change-password',
+  authMiddleware,
+  validate(userSchemas.changePasswordSchema),
+  authController.changePassword,
+);
+
 router.get('/protected-route', authMiddleware, (req, res) => {
   console.info('You are authenticated');
 

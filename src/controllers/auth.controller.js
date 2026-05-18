@@ -94,10 +94,29 @@ async function logoutAll(req, res) {
   });
 }
 
+async function changePassword(req, res) {
+  const userId = req.user.sub;
+
+  const { currentPassword, newPassword } = req.body;
+
+  await authService.changePassword({ userId, currentPassword, newPassword });
+
+  res.clearCookie('refreshToken', authConfig.refreshCookie);
+
+  return res.json({
+    success: true,
+    data: {
+      message: 'Password changed successfully',
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   register: asyncHandler(register),
   login: asyncHandler(login),
   refreshSession: asyncHandler(refreshSession),
   logout: asyncHandler(logout),
   logoutAll: asyncHandler(logoutAll),
+  changePassword: asyncHandler(changePassword),
 };
