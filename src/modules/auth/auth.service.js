@@ -1,14 +1,14 @@
 const crypto = require('crypto');
 
-const User = require('../models/user.model');
-const Session = require('../models/session.model');
+const User = require('../../models/user.model');
+const Session = require('./session.model');
 
-const AppError = require('../errors/AppError');
+const AppError = require('../../errors/AppError');
 
-const authUtil = require('../utils/auth.util');
-const bcryptUtil = require('../utils/bcrypt.util');
-const jwtUtil = require('../utils/jwt.util');
-const cryptoUtil = require('../utils/crypto.util');
+const authUtil = require('./auth.util');
+const bcryptUtil = require('../../utils/bcrypt.util');
+const jwtUtil = require('../../utils/jwt.util');
+const cryptoUtil = require('../../utils/crypto.util');
 
 const { toSafeUser } = require('../modules/user/user.mapper');
 

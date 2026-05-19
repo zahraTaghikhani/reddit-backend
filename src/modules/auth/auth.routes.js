@@ -3,10 +3,10 @@ const router = express.Router();
 
 const authController = require('../controllers/auth.controller');
 
-const validate = require('../middlewares/validate.middleware');
-const userSchemas = require('../validators/user/user.validation');
+const validate = require('../../middlewares/validate.middleware');
+const userSchemas = require('../../validators/user/user.validation');
 
-const authMiddleware = require('../middlewares/auth.middleware');
+const authMiddleware = require('../../middlewares/auth.middleware');
 
 router.post(
   '/register',

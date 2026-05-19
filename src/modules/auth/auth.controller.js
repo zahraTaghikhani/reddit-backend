@@ -1,8 +1,8 @@
 const asyncHandler = require('express-async-handler');
 
-const authService = require('../services/auth.service');
+const authService = require('./auth.service');
 
-const authConfig = require('../config/auth.config');
+const authConfig = require('../../config/auth.config');
 
 async function register(req, res) {
   const { accessToken, refreshToken, user } = await authService.register(

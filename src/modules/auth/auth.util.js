@@ -1,6 +1,6 @@
-const AppError = require('../errors/AppError');
+const AppError = require('../../errors/AppError');
 
-const authConfig = require('../config/auth.config');
+const authConfig = require('../../config/auth.config');
 
 function checkAccountLock(user) {
   if (user.lockUntil && user.lockUntil > Date.now()) {
