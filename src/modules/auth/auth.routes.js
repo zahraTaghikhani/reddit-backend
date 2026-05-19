@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 
-const authController = require('../controllers/auth.controller');
+const authController = require('./auth.controller');
 
 const validate = require('../../middlewares/validate.middleware');
 const userSchemas = require('../../validators/user/user.validation');
