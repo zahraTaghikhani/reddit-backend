@@ -1,9 +1,9 @@
 const bcrypt = require('bcryptjs');
 
-const User = require('../models/user.model');
-const { toSafeUser } = require('../modules/user/user.mapper');
+const User = require('./user.model');
+const { toSafeUser } = require('./user.mapper');
 
-const AppError = require('../errors/AppError');
+const AppError = require('../../errors/AppError');
 
 async function createUser(userData) {
   const { username, password, role } = userData;

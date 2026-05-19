@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const bcryptUtil = require('../utils/bcrypt.util');
+const bcryptUtil = require('../../utils/bcrypt.util');
 
 const UserSchema = new mongoose.Schema({
   // Core identity

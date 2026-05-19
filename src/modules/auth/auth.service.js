@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 
-const User = require('../../models/user.model');
+const User = require('../users/user.model');
 const Session = require('./session.model');
 
 const AppError = require('../../errors/AppError');
@@ -10,7 +10,7 @@ const bcryptUtil = require('../../utils/bcrypt.util');
 const jwtUtil = require('../../utils/jwt.util');
 const cryptoUtil = require('../../utils/crypto.util');
 
-const { toSafeUser } = require('../modules/user/user.mapper');
+const { toSafeUser } = require('../users/user.mapper');
 
 async function register({ username, password }) {
   const existingUser = await User.findOne({ username }).lean();

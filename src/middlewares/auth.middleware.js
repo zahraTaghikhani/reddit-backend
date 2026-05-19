@@ -5,8 +5,8 @@ const AppError = require('../errors/AppError');
 const jwtUtil = require('../utils/jwt.util');
 const logger = require('../utils/logger');
 
-const Session = require('../models/session.model');
-const User = require('../models/user.model');
+const Session = require('../modules/auth/session.model');
+const User = require('../modules/users/user.model');
 
 const authMiddleware = async (req, res, next) => {
   try {
