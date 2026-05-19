@@ -7,7 +7,7 @@ const cookieParser = require('cookie-parser');
 const requestIdMiddleware = require('./middlewares/requestId.middleware');
 const httpLogger = require('./middlewares/logger.middleware');
 
-const apiRoutes = require('./routes/api.routes');
+const routes = require('./routes');
 
 const notFoundHandler = require('./middlewares/notFound.middleware');
 const globalErrorHandler = require('./middlewares/errorHandler.middleware');
@@ -29,7 +29,7 @@ app.get('/health', (req, res) => {
   res.status(200).json({ success: true });
 });
 
-app.use('/api/v1', apiRoutes);
+app.use('/api/v1', routes);
 
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
