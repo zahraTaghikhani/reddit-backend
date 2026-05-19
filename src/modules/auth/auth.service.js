@@ -6,9 +6,9 @@ const Session = require('./session.model');
 const AppError = require('../../errors/AppError');
 
 const authUtil = require('./auth.util');
-const bcryptUtil = require('../../utils/bcrypt.util');
-const jwtUtil = require('../../utils/jwt.util');
-const cryptoUtil = require('../../utils/crypto.util');
+const bcryptUtil = require('../../shared/security/bcrypt.util');
+const jwtUtil = require('../../shared/security/jwt.util');
+const cryptoUtil = require('../../shared/security/crypto.util');
 
 const { toSafeUser } = require('../users/user.mapper');
 

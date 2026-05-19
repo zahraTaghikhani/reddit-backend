@@ -2,7 +2,7 @@ require('dotenv').config();
 
 const AppError = require('../errors/AppError');
 
-const jwtUtil = require('../utils/jwt.util');
+const jwtUtil = require('../shared/security/jwt.util');
 const logger = require('../utils/logger');
 
 const Session = require('../modules/auth/session.model');
