@@ -4,19 +4,19 @@ const router = express.Router();
 const authController = require('./auth.controller');
 
 const validate = require('../../middlewares/validate.middleware');
-const userSchemas = require('../../validators/user/user.validation');
+const authSchemas = require('./auth.validation');
 
 const authMiddleware = require('../../middlewares/auth.middleware');
 
 router.post(
   '/register',
-  validate(userSchemas.authCredentialsSchema),
+  validate(authSchemas.authCredentialsSchema),
   authController.register,
 );
 
 router.post(
   '/login',
-  validate(userSchemas.authCredentialsSchema),
+  validate(authSchemas.authCredentialsSchema),
   authController.login,
 );
 
@@ -28,7 +28,7 @@ router.post('/logout-all', authMiddleware, authController.logoutAll);
 router.post(
   '/change-password',
   authMiddleware,
-  validate(userSchemas.changePasswordSchema),
+  validate(authSchemas.changePasswordSchema),
   authController.changePassword,
 );
 

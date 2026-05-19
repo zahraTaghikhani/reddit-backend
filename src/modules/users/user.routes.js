@@ -7,7 +7,7 @@ const authMiddleware = require('../../middlewares/auth.middleware');
 const authorizeRoles = require('../../middlewares/authorizeRoles.middleware');
 
 const validate = require('../../middlewares/validate.middleware');
-const userSchemas = require('../../validators/user/user.validation');
+const userSchemas = require('./user.validation');
 
 userRouter.get('/:id', userControllers.getUserById);
 userRouter.post(
