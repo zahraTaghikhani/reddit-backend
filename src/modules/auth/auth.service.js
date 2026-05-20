@@ -166,7 +166,7 @@ const refreshSession = async (refreshToken) => {
   const accessToken = jwtUtil.generateAccessToken({
     sub: session.userId,
     role: user.role,
-    sid: session._id,
+    sid: session.sessionId,
   });
 
   return {
