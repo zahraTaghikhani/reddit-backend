@@ -6,7 +6,7 @@ const authController = require('./auth.controller');
 const validate = require('../../middlewares/validate.middleware');
 const authSchemas = require('./auth.validation');
 
-const authMiddleware = require('../../middlewares/auth.middleware');
+const authenticate = require('../../middlewares/authenticate.middleware');
 const authorizeRoles = require('../../middlewares/authorizeRoles.middleware');
 
 router.post(
@@ -24,16 +24,16 @@ router.post(
 router.post('/refresh', authController.refreshSession);
 
 router.post('/logout', authController.logout);
-router.post('/logout-all', authMiddleware, authController.logoutAll);
+router.post('/logout-all', authenticate, authController.logoutAll);
 
 router.post(
   '/change-password',
-  authMiddleware,
+  authenticate,
   validate(authSchemas.changePasswordSchema),
   authController.changePassword,
 );
 
-router.get('/protected-route', authMiddleware, (req, res) => {
+router.get('/protected-route', authenticate, (req, res) => {
   console.info('You are authenticated');
 
   res.status(200).json({
@@ -43,19 +43,14 @@ router.get('/protected-route', authMiddleware, (req, res) => {
   });
 });
 
-router.get(
-  '/admin-only',
-  authMiddleware,
-  authorizeRoles('admin'),
-  (req, res) => {
-    res.status(200).json({
-      success: true,
-      data: {
-        message: 'Admin access granted',
-      },
-      error: null,
-    });
-  },
-);
+router.get('/admin-only', authenticate, authorizeRoles('admin'), (req, res) => {
+  res.status(200).json({
+    success: true,
+    data: {
+      message: 'Admin access granted',
+    },
+    error: null,
+  });
+});
 
 module.exports = router;

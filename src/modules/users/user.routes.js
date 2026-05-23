@@ -3,7 +3,7 @@ const userControllers = require('./user.controller');
 
 const userRouter = express.Router();
 
-const authMiddleware = require('../../middlewares/auth.middleware');
+const authenticate = require('../../middlewares/authenticate.middleware');
 const authorizeRoles = require('../../middlewares/authorizeRoles.middleware');
 
 const validate = require('../../middlewares/validate.middleware');
@@ -12,7 +12,7 @@ const userSchemas = require('./user.validation');
 userRouter.get('/:id', userControllers.getUserById);
 userRouter.post(
   '/',
-  authMiddleware,
+  authenticate,
   authorizeRoles('admin'),
   validate(userSchemas.createUserSchema),
 
