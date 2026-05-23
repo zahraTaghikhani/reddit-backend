@@ -17,11 +17,13 @@ const roleRules = z
   })
   .optional();
 
-const createUserSchema = z.object({
-  username: usernameRules,
-  password: passwordRules('Password'),
-  role: roleRules,
-});
+const createUserSchema = z
+  .object({
+    username: usernameRules,
+    password: passwordRules('Password'),
+    role: roleRules,
+  })
+  .strict();
 
 module.exports = {
   createUserSchema,
