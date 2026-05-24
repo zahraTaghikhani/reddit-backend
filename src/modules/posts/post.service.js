@@ -18,6 +18,20 @@ async function createPost({ authorId, title, body, communityId }) {
   return toPostResponse(post);
 }
 
+async function getPostBySlug(slug) {
+  const post = await Post.findOne({
+    slug,
+    visibility: 'public',
+  });
+
+  if (!post) {
+    throw new AppError('POST_NOT_FOUND', 'Post not found', 404);
+  }
+
+  return toPostResponse(post);
+}
+
 module.exports = {
   createPost,
+  getPostBySlug,
 };

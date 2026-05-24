@@ -22,6 +22,21 @@ async function createPost(req, res) {
   });
 }
 
+async function getPostBySlug(req, res) {
+  const { slug } = req.params;
+
+  const post = await postService.getPostBySlug(slug);
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      post,
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   createPost: asyncHandler(createPost),
+  getPostBySlug: asyncHandler(getPostBySlug),
 };
