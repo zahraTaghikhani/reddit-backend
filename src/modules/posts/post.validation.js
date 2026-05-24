@@ -25,6 +25,17 @@ const createPostSchema = z
   })
   .strict();
 
+const updatePostSchema = z
+  .object({
+    title: titleRules.optional(),
+    body: bodyRules.optional(),
+  })
+  .strict()
+  .refine((data) => data.title !== undefined || data.body !== undefined, {
+    message: 'At least one field must be provided',
+  });
+
 module.exports = {
   createPostSchema,
+  updatePostSchema,
 };
