@@ -1,9 +1,11 @@
 module.exports = (post) => {
   return {
     id: post._id,
+    authorId: post.authorId,
+
+    slug: post.slug,
     title: post.title,
     body: post.body,
-    slug: post.slug,
 
     score: post.score,
     upvoteCount: post.upvoteCount,
