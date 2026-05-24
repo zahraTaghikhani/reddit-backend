@@ -31,7 +31,21 @@ async function getPostBySlug(slug) {
   return toPostResponse(post);
 }
 
+async function getNewFeed(page = 1, limit = 20) {
+  const skip = (page - 1) * limit;
+
+  const posts = await Post.find({
+    visibility: 'public',
+  })
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit);
+
+  return posts.map(toPostResponse);
+}
+
 module.exports = {
   createPost,
   getPostBySlug,
+  getNewFeed,
 };

@@ -15,6 +15,8 @@ router.post(
   postController.createPost,
 );
 
+router.get('/feed/new', postController.getNewFeed);
+
 router.get('/:slug', postController.getPostBySlug);
 
 module.exports = router;

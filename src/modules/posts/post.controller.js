@@ -36,7 +36,23 @@ async function getPostBySlug(req, res) {
   });
 }
 
+async function getNewFeed(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+
+  const posts = await postService.getNewFeed(page, limit);
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      posts,
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   createPost: asyncHandler(createPost),
   getPostBySlug: asyncHandler(getPostBySlug),
+  getNewFeed: asyncHandler(getNewFeed),
 };
