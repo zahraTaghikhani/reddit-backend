@@ -51,8 +51,21 @@ async function getNewFeed(req, res) {
   });
 }
 
+async function updatePost(req, res) {
+  const post = await postService.updatePost(req.resource, req.body);
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      post,
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   createPost: asyncHandler(createPost),
   getPostBySlug: asyncHandler(getPostBySlug),
   getNewFeed: asyncHandler(getNewFeed),
+  updatePost: asyncHandler(updatePost),
 };

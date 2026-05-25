@@ -1,12 +1,15 @@
 const express = require('express');
 const router = express.Router();
 
+const Post = require('./post.model');
+
 const postController = require('./post.controller');
 
-const validate = require('../../middlewares/validate.middleware');
 const postSchemas = require('./post.validation');
 
 const authenticate = require('../../middlewares/authenticate.middleware');
+const validate = require('../../middlewares/validate.middleware');
+const authorizeResourceAccess = require('../../middlewares/authorizeResourceAccess.middleware');
 
 router.post(
   '/',
@@ -16,7 +19,14 @@ router.post(
 );
 
 router.get('/feed/new', postController.getNewFeed);
-
 router.get('/:slug', postController.getPostBySlug);
+
+router.patch(
+  '/:id',
+  authenticate,
+  authorizeResourceAccess(Post),
+  validate(postSchemas.updatePostSchema),
+  postController.updatePost,
+);
 
 module.exports = router;

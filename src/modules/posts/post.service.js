@@ -44,8 +44,35 @@ async function getNewFeed(page = 1, limit = 20) {
   return posts.map(toPostResponse);
 }
 
+async function updatePost(post, { title, body }) {
+  let hasChanges = false;
+
+  if (title !== undefined && title !== post.title) {
+    post.title = title;
+    post.slug = generateSlug(title);
+
+    hasChanges = true;
+  }
+
+  if (body !== undefined && body !== post.body) {
+    post.body = body;
+
+    hasChanges = true;
+  }
+
+  if (hasChanges) {
+    post.editedAt = new Date();
+    post.lastActivityAt = new Date();
+
+    await post.save();
+  }
+
+  return toPostResponse(post);
+}
+
 module.exports = {
   createPost,
   getPostBySlug,
   getNewFeed,
+  updatePost,
 };
