@@ -63,9 +63,22 @@ async function updatePost(req, res) {
   });
 }
 
+async function deletePost(req, res) {
+  await postService.deletePost(req.resource);
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      message: 'Post deleted successfully',
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   createPost: asyncHandler(createPost),
   getPostBySlug: asyncHandler(getPostBySlug),
   getNewFeed: asyncHandler(getNewFeed),
   updatePost: asyncHandler(updatePost),
+  deletePost: asyncHandler(deletePost),
 };

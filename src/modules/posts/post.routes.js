@@ -29,4 +29,11 @@ router.patch(
   postController.updatePost,
 );
 
+router.delete(
+  '/:id',
+  authenticate,
+  authorizeResourceAccess(Post),
+  postController.deletePost,
+);
+
 module.exports = router;

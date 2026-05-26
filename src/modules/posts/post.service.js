@@ -70,9 +70,22 @@ async function updatePost(post, { title, body }) {
   return toPostResponse(post);
 }
 
+async function deletePost(post) {
+  if (post.deletedAt) {
+    throw new AppError('CONFLICT', 'Post is already deleted', 409);
+  }
+
+  post.visibility = 'deleted';
+  post.deletedAt = new Date();
+  post.lastActivityAt = new Date();
+
+  await post.save();
+}
+
 module.exports = {
   createPost,
   getPostBySlug,
   getNewFeed,
   updatePost,
+  deletePost,
 };
