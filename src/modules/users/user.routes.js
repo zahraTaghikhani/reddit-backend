@@ -1,5 +1,6 @@
 const express = require('express');
 const userControllers = require('./user.controller');
+const postController = require('../posts/post.controller');
 
 const userRouter = express.Router();
 
@@ -10,6 +11,8 @@ const validate = require('../../middlewares/validate.middleware');
 const userSchemas = require('./user.validation');
 
 userRouter.get('/:id', userControllers.getUserById);
+userRouter.get('/:id/posts', postController.getPostsByAuthorId);
+
 userRouter.post(
   '/',
   authenticate,

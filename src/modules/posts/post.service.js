@@ -3,6 +3,7 @@ const AppError = require('../../errors/AppError');
 
 const { generateSlug } = require('../../utils/slug.util');
 const toPostResponse = require('./post.mapper');
+const User = require('../users/user.model');
 
 async function createPost({ authorId, title, body, communityId }) {
   const slug = generateSlug(title);
@@ -82,10 +83,27 @@ async function deletePost(post) {
   await post.save();
 }
 
+async function getPostsByAuthorId(authorId, page = 1, limit = 10) {
+  const user = await User.findById(authorId);
+  if (!user) {
+    throw new AppError('USER_NOT_FOUND', 'User not found', 404);
+  }
+
+  const skip = (page - 1) * limit;
+
+  const posts = await Post.find({ authorId, visibility: 'public' })
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit);
+
+  return posts.map(toPostResponse);
+}
+
 module.exports = {
   createPost,
   getPostBySlug,
   getNewFeed,
   updatePost,
   deletePost,
+  getPostsByAuthorId,
 };
