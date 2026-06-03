@@ -30,7 +30,7 @@ const PostSchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: 20000,
-      default: '',
+      default: null,
     },
 
     slug: {
