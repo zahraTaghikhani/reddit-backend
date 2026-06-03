@@ -1,7 +1,7 @@
 module.exports = (post) => {
   return {
-    id: post._id,
-    authorId: post.authorId,
+    id: post._id.toString(),
+    authorId: post.authorId.toString(),
 
     slug: post.slug,
     title: post.title,
