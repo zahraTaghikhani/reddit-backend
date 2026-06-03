@@ -36,7 +36,24 @@ async function getCommunityByHandle(req, res) {
   });
 }
 
+async function getCommunitiesFeed(req, res) {
+  const feedType = req.query.feed || 'new';
+
+  const communities = await communityService.getCommunitiesFeed({
+    feedType,
+  });
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      communities,
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   createCommunity: asyncHandler(createCommunity),
   getCommunityByHandle: asyncHandler(getCommunityByHandle),
+  getCommunitiesFeed: asyncHandler(getCommunitiesFeed),
 };

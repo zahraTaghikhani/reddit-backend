@@ -41,4 +41,29 @@ async function getCommunityByHandle(handle) {
   return toCommunityResponse(community);
 }
 
-module.exports = { createCommunity, getCommunityByHandle };
+async function getCommunitiesFeed({ feedType }) {
+  let sortQuery;
+
+  switch (feedType) {
+    case 'new':
+      sortQuery = { createdAt: -1 };
+      break;
+
+    case 'old':
+      sortQuery = { createdAt: 1 };
+      break;
+
+    default:
+      throw new AppError('INVALID_FEED_TYPE', 'Invalid feed type', 400);
+  }
+
+  const communities = await Community.find().sort(sortQuery);
+
+  return communities.map(toCommunityResponse);
+}
+
+module.exports = {
+  createCommunity,
+  getCommunityByHandle,
+  getCommunitiesFeed,
+};
