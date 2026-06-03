@@ -49,7 +49,7 @@ const PostSchema = new mongoose.Schema(
     // Visibility / Moderation
     visibility: {
       type: String,
-      enum: ['public', 'hidden', 'deleted'],
+      enum: ['public', 'deleted'],
       default: 'public',
       index: true,
     },
