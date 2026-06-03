@@ -10,12 +10,12 @@ const PostSchema = new mongoose.Schema(
       index: true,
     },
 
-    // communityId: {
-    //   type: mongoose.Schema.Types.ObjectId,
-    //   ref: 'Community',
-    //   required: true,
-    //   index: true,
-    // },
+    communityId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Community',
+      required: true,
+      index: true,
+    },
 
     // Core Content
     title: {
