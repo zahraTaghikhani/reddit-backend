@@ -29,4 +29,16 @@ async function createCommunity({ createdBy, name, description, banner }) {
   return toCommunityResponse(community);
 }
 
-module.exports = { createCommunity };
+async function getCommunityByHandle(handle) {
+  const nameKey = handle.trim().toLowerCase();
+
+  const community = await Community.findOne({ nameKey });
+
+  if (!community) {
+    throw new AppError('COMMUNITY_NOT_FOUND', 'Community not found', 404);
+  }
+
+  return toCommunityResponse(community);
+}
+
+module.exports = { createCommunity, getCommunityByHandle };

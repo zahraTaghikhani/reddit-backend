@@ -15,4 +15,6 @@ router.post(
   communityController.createCommunity,
 );
 
+router.get('/:handle', communityController.getCommunityByHandle);
+
 module.exports = router;

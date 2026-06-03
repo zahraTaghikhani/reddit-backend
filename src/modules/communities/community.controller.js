@@ -22,6 +22,21 @@ async function createCommunity(req, res) {
   });
 }
 
+async function getCommunityByHandle(req, res) {
+  const community = await communityService.getCommunityByHandle(
+    req.params.handle,
+  );
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      community,
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   createCommunity: asyncHandler(createCommunity),
+  getCommunityByHandle: asyncHandler(getCommunityByHandle),
 };
