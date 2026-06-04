@@ -1,4 +1,5 @@
 const { z } = require('zod');
+const mongoose = require('mongoose');
 
 const titleRules = z
   .string({
@@ -6,7 +7,6 @@ const titleRules = z
     invalid_type_error: 'Title must be a string',
   })
   .trim()
-  .min(1, 'Title is required')
   .min(3, 'Title must be at least 3 characters long')
   .max(300, 'Title must be at most 300 characters long');
 
@@ -15,13 +15,24 @@ const bodyRules = z
     invalid_type_error: 'Post content must be a string',
   })
   .trim()
-  .max(20000, 'Post content must be at most 20000 characters long')
-  .optional();
+  .max(20000, 'Post content must be at most 20000 characters long');
+
+const communityIdRules = z
+  .string({
+    required_error: 'Community is required',
+    invalid_type_error: 'Community must be a string',
+  })
+  .trim()
+  .refine((val) => mongoose.Types.ObjectId.isValid(val), {
+    message: 'Invalid communityId',
+  });
 
 const createPostSchema = z
+
   .object({
     title: titleRules,
-    body: bodyRules,
+    body: bodyRules.optional(),
+    communityId: communityIdRules,
   })
   .strict();
 
