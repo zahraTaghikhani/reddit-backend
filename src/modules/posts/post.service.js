@@ -26,9 +26,9 @@ async function createPost({ authorId, title, body, communityId }) {
   return toPostResponse(post);
 }
 
-async function getPostBySlug(slug) {
+async function getPostById(id) {
   const post = await Post.findOne({
-    slug,
+    _id: id,
     visibility: 'public',
   });
 
@@ -108,7 +108,7 @@ async function getPostsByAuthorId(authorId, page = 1, limit = 10) {
 
 module.exports = {
   createPost,
-  getPostBySlug,
+  getPostById,
   getNewFeed,
   updatePost,
   deletePost,

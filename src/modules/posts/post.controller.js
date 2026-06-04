@@ -22,10 +22,10 @@ async function createPost(req, res) {
   });
 }
 
-async function getPostBySlug(req, res) {
-  const { slug } = req.params;
+async function getPostById(req, res) {
+  const id = req.params.id;
 
-  const post = await postService.getPostBySlug(slug);
+  const post = await postService.getPostById(id);
 
   return res.status(200).json({
     success: true,
@@ -94,7 +94,7 @@ async function getPostsByAuthorId(req, res) {
 
 module.exports = {
   createPost: asyncHandler(createPost),
-  getPostBySlug: asyncHandler(getPostBySlug),
+  getPostById: asyncHandler(getPostById),
   getNewFeed: asyncHandler(getNewFeed),
   updatePost: asyncHandler(updatePost),
   deletePost: asyncHandler(deletePost),

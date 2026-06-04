@@ -19,7 +19,7 @@ router.post(
 );
 
 router.get('/feed/new', postController.getNewFeed);
-router.get('/:slug', postController.getPostBySlug);
+router.get('/:id', postController.getPostById);
 
 router.patch(
   '/:id',
