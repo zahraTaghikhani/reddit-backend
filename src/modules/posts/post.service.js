@@ -1,12 +1,19 @@
 const Post = require('./post.model');
 const AppError = require('../../errors/AppError');
 
-const { generateSlug } = require('../../utils/slug.util');
-const toPostResponse = require('./post.mapper');
 const User = require('../users/user.model');
+const Community = require('../communities/community.model');
+
+const { generatePostSlug } = require('../../utils/slug.util');
+const toPostResponse = require('./post.mapper');
 
 async function createPost({ authorId, title, body, communityId }) {
-  const slug = generateSlug(title);
+  const communityExists = await Community.findById(communityId);
+
+  if (!communityExists) {
+    throw new AppError('COMMUNITY_NOT_FOUND', 'Community does not exist', 404);
+  }
+  const slug = generatePostSlug(title);
 
   const post = await Post.create({
     authorId,
