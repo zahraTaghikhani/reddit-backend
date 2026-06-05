@@ -23,6 +23,11 @@ async function createPost({ authorId, title, body, communityId }) {
     slug,
   });
 
+  await Community.findByIdAndUpdate(communityId, {
+    $inc: { postCount: 1 },
+    $set: { lastActivityAt: new Date() },
+  });
+
   return toPostResponse(post);
 }
 
