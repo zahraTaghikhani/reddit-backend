@@ -62,8 +62,32 @@ async function getCommunitiesFeed({ feedType }) {
   return communities.map(toCommunityResponse);
 }
 
+async function updateCommunity(community, { description, banner }) {
+  let hasChanges = false;
+
+  if (description !== undefined && description !== community.description) {
+    community.description = description;
+
+    hasChanges = true;
+  }
+
+  if (banner !== undefined && banner !== community.banner) {
+    community.banner = banner;
+
+    hasChanges = true;
+  }
+
+  if (hasChanges) {
+    community.editedAt = new Date();
+    community.lastActivityAt = new Date();
+
+    await community.save();
+  }
+}
+
 module.exports = {
   createCommunity,
   getCommunityByHandle,
   getCommunitiesFeed,
+  updateCommunity,
 };

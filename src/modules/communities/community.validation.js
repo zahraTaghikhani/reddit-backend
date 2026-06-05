@@ -33,6 +33,20 @@ const createCommunitySchema = z
   })
   .strict();
 
+const updateCommunitySchema = z
+  .object({
+    description: descriptionRules.optional(),
+    banner: bannerRules.optional(),
+  })
+  .strict()
+  .refine(
+    (data) => data.description !== undefined || data.banner !== undefined,
+    {
+      message: 'At least one field (description or banner) must be provided',
+    },
+  );
+
 module.exports = {
   createCommunitySchema,
+  updateCommunitySchema,
 };
