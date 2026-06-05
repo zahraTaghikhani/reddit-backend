@@ -65,6 +65,13 @@ const communitySchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+
+    // Engagement Metrics
+    postCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
   },
   {
     timestamps: true,
