@@ -78,6 +78,10 @@ async function updatePost(post, { title, body }) {
     post.lastActivityAt = new Date();
 
     await post.save();
+
+    await Community.findByIdAndUpdate(post.communityId, {
+      $set: { lastActivityAt: new Date() },
+    });
   }
 
   return toPostResponse(post);
@@ -93,6 +97,11 @@ async function deletePost(post) {
   post.lastActivityAt = new Date();
 
   await post.save();
+
+  await Community.findByIdAndUpdate(post.communityId, {
+    $inc: { postCount: -1 },
+    $set: { lastActivityAt: new Date() },
+  });
 }
 
 async function getPostsByAuthorId(authorId, page = 1, limit = 10) {
