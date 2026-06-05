@@ -57,7 +57,7 @@ async function updatePost(post, { title, body }) {
 
   if (title !== undefined && title !== post.title) {
     post.title = title;
-    post.slug = generateSlug(title);
+    post.slug = generatePostSlug(title);
 
     hasChanges = true;
   }
