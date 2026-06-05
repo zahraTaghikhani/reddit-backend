@@ -67,9 +67,22 @@ async function updateCommunity(req, res) {
   });
 }
 
+async function deleteCommunity(req, res) {
+  await communityService.deleteCommunity(req.resource);
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      message: 'Community deleted successfully',
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   createCommunity: asyncHandler(createCommunity),
   getCommunityByHandle: asyncHandler(getCommunityByHandle),
   getCommunitiesFeed: asyncHandler(getCommunitiesFeed),
   updateCommunity: asyncHandler(updateCommunity),
+  deleteCommunity: asyncHandler(deleteCommunity),
 };

@@ -85,9 +85,21 @@ async function updateCommunity(community, { description, banner }) {
   }
 }
 
+async function deleteCommunity(community) {
+  if (community.deletedAt) {
+    throw new AppError('CONFLICT', 'Community is already deleted', 409);
+  }
+
+  community.visibility = 'deleted';
+  community.deletedAt = new Date();
+
+  await community.save();
+}
+
 module.exports = {
   createCommunity,
   getCommunityByHandle,
   getCommunitiesFeed,
   updateCommunity,
+  deleteCommunity,
 };

@@ -30,4 +30,10 @@ router.patch(
   communityController.updateCommunity,
 );
 
+router.delete(
+  '/:handle',
+  authenticate,
+  authorizeResourceAccess(Community),
+  communityController.deleteCommunity,
+);
 module.exports = router;
