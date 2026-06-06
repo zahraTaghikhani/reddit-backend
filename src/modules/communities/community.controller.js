@@ -1,6 +1,7 @@
 const asyncHandler = require('express-async-handler');
 
 const communityService = require('./community.service');
+const postService = require('../posts/post.service');
 
 async function createCommunity(req, res) {
   const createdBy = req.user.sub;
@@ -14,20 +15,6 @@ async function createCommunity(req, res) {
   });
 
   return res.status(201).json({
-    success: true,
-    data: {
-      community,
-    },
-    error: null,
-  });
-}
-
-async function getCommunityByHandle(req, res) {
-  const community = await communityService.getCommunityByHandle(
-    req.params.handle,
-  );
-
-  return res.status(200).json({
     success: true,
     data: {
       community,
@@ -79,9 +66,25 @@ async function deleteCommunity(req, res) {
   });
 }
 
+async function getCommunityPage(req, res) {
+  const handle = req.params.handle;
+
+  const community = await communityService.getCommunityByHandle(handle);
+  const posts = await postService.getPostsByCommunityId(community.id);
+
+  return res.status(200).json({
+    success: true,
+    data: {
+      community,
+      posts,
+    },
+    error: null,
+  });
+}
+
 module.exports = {
   createCommunity: asyncHandler(createCommunity),
-  getCommunityByHandle: asyncHandler(getCommunityByHandle),
+  getCommunityPage: asyncHandler(getCommunityPage),
   getCommunitiesFeed: asyncHandler(getCommunitiesFeed),
   updateCommunity: asyncHandler(updateCommunity),
   deleteCommunity: asyncHandler(deleteCommunity),

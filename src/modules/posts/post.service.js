@@ -120,6 +120,15 @@ async function getPostsByAuthorId(authorId, page = 1, limit = 10) {
   return posts.map(toPostResponse);
 }
 
+async function getPostsByCommunityId(communityId) {
+  const posts = await Post.find({
+    communityId,
+    visibility: 'public',
+  });
+
+  return posts.map(toPostResponse);
+}
+
 module.exports = {
   createPost,
   getPostById,
@@ -127,4 +136,5 @@ module.exports = {
   updatePost,
   deletePost,
   getPostsByAuthorId,
+  getPostsByCommunityId,
 };

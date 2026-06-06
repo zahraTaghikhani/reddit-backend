@@ -18,7 +18,7 @@ router.post(
   communityController.createCommunity,
 );
 
-router.get('/:handle', communityController.getCommunityByHandle);
+router.get('/:handle', communityController.getCommunityPage);
 
 router.get('/', communityController.getCommunitiesFeed);
 
