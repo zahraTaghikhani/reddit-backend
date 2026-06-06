@@ -32,7 +32,7 @@ async function createCommunity({ createdBy, name, description, banner }) {
 async function getCommunityByHandle(handle) {
   const nameKey = handle.trim().toLowerCase();
 
-  const community = await Community.findOne({ nameKey });
+  const community = await Community.findOne({ nameKey, visibility: 'public' });
 
   if (!community) {
     throw new AppError('COMMUNITY_NOT_FOUND', 'Community not found', 404);
@@ -57,7 +57,9 @@ async function getCommunitiesFeed({ feedType }) {
       throw new AppError('INVALID_FEED_TYPE', 'Invalid feed type', 400);
   }
 
-  const communities = await Community.find().sort(sortQuery);
+  const communities = await Community.find({ visibility: 'public' }).sort(
+    sortQuery,
+  );
 
   return communities.map(toCommunityResponse);
 }
