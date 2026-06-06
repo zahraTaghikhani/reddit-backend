@@ -25,7 +25,7 @@ router.get('/', communityController.getCommunitiesFeed);
 router.patch(
   '/:handle',
   authenticate,
-  authorizeResourceAccess(Community),
+  authorizeResourceAccess(Community, 'createdBy', 'handle', 'nameKey'),
   validate(communitySchemas.updateCommunitySchema),
   communityController.updateCommunity,
 );
@@ -33,7 +33,8 @@ router.patch(
 router.delete(
   '/:handle',
   authenticate,
-  authorizeResourceAccess(Community),
+  authorizeResourceAccess(Community, 'createdBy', 'handle', 'nameKey'),
   communityController.deleteCommunity,
 );
+
 module.exports = router;

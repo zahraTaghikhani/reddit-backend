@@ -24,7 +24,7 @@ router.get('/:id', postController.getPostById);
 router.patch(
   '/:id',
   authenticate,
-  authorizeResourceAccess(Post),
+  authorizeResourceAccess(Post, 'authorId'),
   validate(postSchemas.updatePostSchema),
   postController.updatePost,
 );
@@ -32,7 +32,7 @@ router.patch(
 router.delete(
   '/:id',
   authenticate,
-  authorizeResourceAccess(Post),
+  authorizeResourceAccess(Post, 'authorId'),
   postController.deletePost,
 );
 
