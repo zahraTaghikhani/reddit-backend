@@ -2,14 +2,20 @@ const AppError = require('../errors/AppError');
 
 function authorizeResourceAccess(
   Model,
-  ownerField = 'authorId',
+  ownerField,
   paramKey = 'id',
+  lookupField = '_id',
 ) {
   return async (req, res, next) => {
     try {
-      const resourceId = req.params[paramKey];
+      const lookupValue =
+        typeof req.params[paramKey] === 'string'
+          ? req.params[paramKey].toLowerCase()
+          : req.params[paramKey];
 
-      const resource = await Model.findById(resourceId);
+      const resource = await Model.findOne({
+        [lookupField]: lookupValue,
+      });
 
       const resourceName = Model.modelName.toLowerCase();
 
