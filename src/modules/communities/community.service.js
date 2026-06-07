@@ -53,6 +53,10 @@ async function getCommunitiesFeed({ feedType }) {
       sortQuery = { createdAt: 1 };
       break;
 
+    case 'active':
+      sortQuery = { lastActivityAt: -1 };
+      break;
+
     default:
       throw new AppError('INVALID_FEED_TYPE', 'Invalid feed type', 400);
   }
