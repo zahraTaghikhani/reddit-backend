@@ -1,24 +1,54 @@
-const logger = require('../utils/logger');
+const AppError = require('../errors/AppError');
+const ERROR_CODES = require('../errors/errorCodes');
+const errorMap = require('../errors/errorMap');
 
 function globalErrorHandler(err, req, res, next) {
-  const statusCode = err.statusCode || 500;
-
-  if (statusCode >= 500) {
-    req.log.error(err);
-  } else {
-    req.log.warn({
+  if (!(err instanceof AppError)) {
+    req.log.error({
       requestId: req.id,
-      statusCode,
-      code: err.code,
-      message: err.message,
+      err,
+    });
+
+    return res.status(500).json({
+      success: false,
+      data: null,
+      error: {
+        code: ERROR_CODES.INTERNAL_ERROR,
+        message: 'Internal server error',
+      },
     });
   }
-  res.status(statusCode).json({
+
+  if (!errorMap[err.errorCode]) {
+    req.log.error({
+      requestId: req.id,
+      errorCode: err.errorCode,
+      message: err.message,
+    });
+
+    return res.status(500).json({
+      success: false,
+      data: null,
+      error: {
+        code: ERROR_CODES.INTERNAL_SERVER_ERROR,
+        message: 'Internal server error',
+      },
+    });
+  }
+
+  req.log.warn({
+    requestId: req.id,
+    statusCode: err.statusCode,
+    errorCode: err.errorCode,
+    message: err.message,
+  });
+
+  return res.status(err.statusCode).json({
     success: false,
     data: null,
     error: {
-      code: err.code || 'INTERNAL_ERROR',
-      message: err.message || 'Internal server error',
+      code: err.errorCode,
+      message: err.message,
     },
   });
 }
