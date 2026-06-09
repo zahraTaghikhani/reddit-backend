@@ -22,6 +22,7 @@ const ERROR_CODES = {
 
   //
   INTERNAL_SERVER_ERROR: 'INTERNAL_SERVER_ERROR',
+  INVALID_RESOURCE_ID: 'INVALID_RESOURCE_ID',
 };
 
 module.exports = Object.freeze(ERROR_CODES);

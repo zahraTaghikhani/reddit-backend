@@ -3,6 +3,10 @@ const ERROR_CODES = require('../errors/errorCodes');
 const errorMap = require('../errors/errorMap');
 
 function globalErrorHandler(err, req, res, next) {
+  if (err.name === 'CastError') {
+    err = new AppError(ERROR_CODES.INVALID_RESOURCE_ID, 'Invalid resource id');
+  }
+
   if (!(err instanceof AppError)) {
     req.log.error({
       requestId: req.id,
