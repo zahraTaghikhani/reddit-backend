@@ -2,6 +2,9 @@ const asyncHandler = require('express-async-handler');
 
 const postService = require('./post.service');
 
+const sendSuccess = require('../../utils/sendSuccess');
+const HTTP_STATUS = require('../../constants/statusCodes');
+
 async function createPost(req, res) {
   const authorId = req.user.sub;
   const { title, body, communityId } = req.body;
@@ -13,13 +16,7 @@ async function createPost(req, res) {
     communityId,
   });
 
-  return res.status(201).json({
-    success: true,
-    data: {
-      post,
-    },
-    error: null,
-  });
+  return sendSuccess(res, HTTP_STATUS.CREATED, { post });
 }
 
 async function getPostById(req, res) {
@@ -27,13 +24,7 @@ async function getPostById(req, res) {
 
   const post = await postService.getPostById(id);
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      post,
-    },
-    error: null,
-  });
+  return sendSuccess(res, HTTP_STATUS.OK, { post });
 }
 
 async function getNewFeed(req, res) {
@@ -42,36 +33,20 @@ async function getNewFeed(req, res) {
 
   const posts = await postService.getNewFeed(page, limit);
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      posts,
-    },
-    error: null,
-  });
+  return sendSuccess(res, HTTP_STATUS.OK, { posts });
 }
 
 async function updatePost(req, res) {
   const post = await postService.updatePost(req.resource, req.body);
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      post,
-    },
-    error: null,
-  });
+  return sendSuccess(res, HTTP_STATUS.OK, { post });
 }
 
 async function deletePost(req, res) {
   await postService.deletePost(req.resource);
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      message: 'Post deleted successfully',
-    },
-    error: null,
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    message: 'Post deleted successfully',
   });
 }
 
@@ -83,13 +58,7 @@ async function getPostsByAuthorId(req, res) {
 
   const posts = await postService.getPostsByAuthorId(authorId, page, limit);
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      posts,
-    },
-    error: null,
-  });
+  return sendSuccess(res, HTTP_STATUS.OK, { posts });
 }
 
 module.exports = {

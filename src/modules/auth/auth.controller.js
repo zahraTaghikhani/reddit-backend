@@ -4,6 +4,9 @@ const authService = require('./auth.service');
 
 const authConfig = require('../../config/auth.config');
 
+const HTTP_STATUS = require('../../constants/statusCodes');
+const sendSuccess = require('../../utils/sendSuccess');
+
 async function register(req, res) {
   const { accessToken, refreshToken, user } = await authService.register(
     req.body,
@@ -11,14 +14,7 @@ async function register(req, res) {
 
   res.cookie('refreshToken', refreshToken, authConfig.refreshCookie);
 
-  return res.status(201).json({
-    success: true,
-    data: {
-      accessToken,
-      user,
-    },
-    error: null,
-  });
+  return sendSuccess(res, HTTP_STATUS.CREATED, { user, accessToken });
 }
 
 async function login(req, res) {
@@ -26,14 +22,7 @@ async function login(req, res) {
 
   res.cookie('refreshToken', refreshToken, authConfig.refreshCookie);
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      accessToken,
-      user,
-    },
-    error: null,
-  });
+  return sendSuccess(res, HTTP_STATUS.OK, { user, accessToken });
 }
 
 async function refreshSession(req, res) {
@@ -43,38 +32,22 @@ async function refreshSession(req, res) {
 
   res.cookie('refreshToken', refreshToken, authConfig.refreshCookie);
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      accessToken,
-    },
-    error: null,
-  });
+  return sendSuccess(res, HTTP_STATUS.OK, { accessToken });
 }
 
 async function logout(req, res) {
   const refreshToken = req.cookies?.refreshToken;
 
   if (!refreshToken) {
-    return res.status(200).json({
-      success: true,
-      data: {
-        message: 'Already logged out.',
-      },
-      error: null,
-    });
+    return sendSuccess(res, HTTP_STATUS.OK, { message: 'Already logged out' });
   }
 
   await authService.logout(refreshToken);
 
   res.clearCookie('refreshToken', authConfig.refreshCookie);
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      message: 'Logged out successfully',
-    },
-    error: null,
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    message: 'Logged out successfully',
   });
 }
 
@@ -85,12 +58,8 @@ async function logoutAll(req, res) {
 
   res.clearCookie('refreshToken', authConfig.refreshCookie);
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      message: 'Logged out from all devices.',
-    },
-    error: null,
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    message: 'Logged out from all devices',
   });
 }
 
@@ -103,12 +72,8 @@ async function changePassword(req, res) {
 
   res.clearCookie('refreshToken', authConfig.refreshCookie);
 
-  return res.json({
-    success: true,
-    data: {
-      message: 'Password changed successfully',
-    },
-    error: null,
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    message: 'Password changed successfully',
   });
 }
 

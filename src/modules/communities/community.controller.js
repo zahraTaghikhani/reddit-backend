@@ -3,6 +3,9 @@ const asyncHandler = require('express-async-handler');
 const communityService = require('./community.service');
 const postService = require('../posts/post.service');
 
+const sendSuccess = require('../../utils/sendSuccess');
+const HTTP_STATUS = require('../../constants/statusCodes');
+
 async function createCommunity(req, res) {
   const createdBy = req.user.sub;
   const { name, description, banner } = req.body;
@@ -14,13 +17,7 @@ async function createCommunity(req, res) {
     banner,
   });
 
-  return res.status(201).json({
-    success: true,
-    data: {
-      community,
-    },
-    error: null,
-  });
+  return sendSuccess(res, HTTP_STATUS.CREATED, { community });
 }
 
 async function getCommunitiesFeed(req, res) {
@@ -30,13 +27,7 @@ async function getCommunitiesFeed(req, res) {
     feedType,
   });
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      communities,
-    },
-    error: null,
-  });
+  return sendSuccess(res, HTTP_STATUS.OK, { communities });
 }
 
 async function updateCommunity(req, res) {
@@ -45,24 +36,14 @@ async function updateCommunity(req, res) {
     req.body,
   );
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      community,
-    },
-    error: null,
-  });
+  return sendSuccess(res, HTTP_STATUS.OK, { community });
 }
 
 async function deleteCommunity(req, res) {
   await communityService.deleteCommunity(req.resource);
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      message: 'Community deleted successfully',
-    },
-    error: null,
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    message: 'Community deleted successfully',
   });
 }
 
@@ -72,14 +53,7 @@ async function getCommunityPage(req, res) {
   const community = await communityService.getCommunityByHandle(handle);
   const posts = await postService.getPostsByCommunityId(community.id);
 
-  return res.status(200).json({
-    success: true,
-    data: {
-      community,
-      posts,
-    },
-    error: null,
-  });
+  return sendSuccess(res, HTTP_STATUS.OK, { community, posts });
 }
 
 module.exports = {
