@@ -1,8 +1,9 @@
 const Post = require('./post.model');
-const AppError = require('../../errors/AppError');
-
 const User = require('../users/user.model');
 const Community = require('../communities/community.model');
+
+const AppError = require('../../errors/AppError');
+const ERROR_CODES = require('../../errors/errorCodes');
 
 const { generatePostSlug } = require('../../utils/slug.util');
 const toPostResponse = require('./post.mapper');
@@ -11,7 +12,10 @@ async function createPost({ authorId, title, body, communityId }) {
   const communityExists = await Community.findById(communityId);
 
   if (!communityExists) {
-    throw new AppError('COMMUNITY_NOT_FOUND', 'Community does not exist', 404);
+    throw new AppError(
+      ERROR_CODES.COMMUNITY_NOT_FOUND,
+      'Community does not exist',
+    );
   }
   const slug = generatePostSlug(title);
 
@@ -38,7 +42,7 @@ async function getPostById(id) {
   });
 
   if (!post) {
-    throw new AppError('POST_NOT_FOUND', 'Post not found', 404);
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
   }
 
   return toPostResponse(post);
@@ -89,7 +93,10 @@ async function updatePost(post, { title, body }) {
 
 async function deletePost(post) {
   if (post.deletedAt) {
-    throw new AppError('CONFLICT', 'Post is already deleted', 409);
+    throw new AppError(
+      ERROR_CODES.POST_ALREADY_DELETED,
+      'Post is already deleted',
+    );
   }
 
   post.visibility = 'deleted';
@@ -107,7 +114,7 @@ async function deletePost(post) {
 async function getPostsByAuthorId(authorId, page = 1, limit = 10) {
   const user = await User.findById(authorId);
   if (!user) {
-    throw new AppError('USER_NOT_FOUND', 'User not found', 404);
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
   }
 
   const skip = (page - 1) * limit;

@@ -4,6 +4,7 @@ const User = require('../users/user.model');
 const Session = require('./session.model');
 
 const AppError = require('../../errors/AppError');
+const ERROR_CODES = require('../../errors/errorCodes');
 
 const authUtil = require('./auth.util');
 const bcryptUtil = require('../../shared/security/bcrypt.util');
@@ -15,7 +16,10 @@ const { toSafeUser } = require('../users/user.mapper');
 async function register({ username, password }) {
   const existingUser = await User.findOne({ username }).lean();
   if (existingUser) {
-    throw new AppError('USER_ALREADY_EXISTS', 'Username already taken', 409);
+    throw new AppError(
+      ERROR_CODES.USER_ALREADY_EXISTS,
+      'Username already taken',
+    );
   }
 
   const hashedPassword = await bcryptUtil.hashData(password);
@@ -55,7 +59,7 @@ async function login({ username, password }) {
   const user = await User.findOne({ username });
 
   if (!user) {
-    throw new AppError('INVALID_CREDENTIALS', 'Invalid credentials', 401);
+    throw new AppError(ERROR_CODES.INVALID_CREDENTIALS, 'Invalid credentials');
   }
 
   authUtil.checkAccountLock(user);
@@ -64,7 +68,7 @@ async function login({ username, password }) {
 
   if (!isPasswordValid) {
     await authUtil.registerFailedLogin(user);
-    throw new AppError('INVALID_CREDENTIALS', 'Invalid credentials', 401);
+    throw new AppError(ERROR_CODES.INVALID_CREDENTIALS, 'Invalid credentials');
   }
 
   authUtil.resetLoginAttempts(user);
@@ -100,9 +104,8 @@ async function login({ username, password }) {
 const refreshSession = async (refreshToken) => {
   if (!refreshToken) {
     throw new AppError(
-      'REFRESH_TOKEN_REQUIRED',
+      ERROR_CODES.REFRESH_TOKEN_REQUIRED,
       'Refresh token is required',
-      400,
     );
   }
 
@@ -140,7 +143,10 @@ const refreshSession = async (refreshToken) => {
     if (expiredSession) {
       await expiredSession.deleteOne();
 
-      throw new AppError('REFRESH_TOKEN_EXPIRED', 'Refresh token expired', 401);
+      throw new AppError(
+        ERROR_CODES.REFRESH_TOKEN_EXPIRED,
+        'Refresh token expired',
+      );
     }
 
     // Reuse detection
@@ -152,13 +158,15 @@ const refreshSession = async (refreshToken) => {
       await Session.deleteMany({ userId: reusedSession.userId });
 
       throw new AppError(
-        'REFRESH_TOKEN_REUSE_DETECTED',
+        ERROR_CODES.REFRESH_TOKEN_REUSE_DETECTED,
         'Refresh token reuse detected. All sessions revoked.',
-        401,
       );
     }
 
-    throw new AppError('INVALID_REFRESH_TOKEN', 'Invalid refresh token', 401);
+    throw new AppError(
+      ERROR_CODES.INVALID_REFRESH_TOKEN,
+      'Invalid refresh token',
+    );
   }
 
   const user = await User.findById(session.userId).select('role');
@@ -192,16 +200,15 @@ async function changePassword({ userId, currentPassword, newPassword }) {
   const user = await User.findById(userId);
 
   if (!user) {
-    throw new AppError('USER_NOT_FOUND', 'User does not exist', 404);
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User does not exist');
   }
 
   const isPasswordValid = await user.isValidPassword(currentPassword);
 
   if (!isPasswordValid) {
     throw new AppError(
-      'INVALID_CURRENT_PASSWORD',
+      ERROR_CODES.INVALID_CURRENT_PASSWORD,
       'Current password is invalid',
-      400,
     );
   }
 
@@ -209,9 +216,8 @@ async function changePassword({ userId, currentPassword, newPassword }) {
 
   if (isSamePassword) {
     throw new AppError(
-      'PASSWORD_SAME_AS_CURRENT',
+      ERROR_CODES.PASSWORD_SAME_AS_CURRENT,
       'New password must be different',
-      400,
     );
   }
 

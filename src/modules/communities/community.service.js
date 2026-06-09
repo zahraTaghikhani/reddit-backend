@@ -1,5 +1,7 @@
 const Community = require('./community.model');
+
 const AppError = require('../../errors/AppError');
+const ERROR_CODES = require('../../errors/errorCodes');
 
 const toCommunityResponse = require('./community.mapper');
 
@@ -12,9 +14,8 @@ async function createCommunity({ createdBy, name, description, banner }) {
 
   if (existingCommunity) {
     throw new AppError(
-      'COMMUNITY_ALREADY_EXISTS',
+      ERROR_CODES.COMMUNITY_ALREADY_EXISTS,
       'Community already exists',
-      409,
     );
   }
 
@@ -35,7 +36,7 @@ async function getCommunityByHandle(handle) {
   const community = await Community.findOne({ nameKey, visibility: 'public' });
 
   if (!community) {
-    throw new AppError('COMMUNITY_NOT_FOUND', 'Community not found', 404);
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
   }
 
   return toCommunityResponse(community);
@@ -58,7 +59,7 @@ async function getCommunitiesFeed({ feedType }) {
       break;
 
     default:
-      throw new AppError('INVALID_FEED_TYPE', 'Invalid feed type', 400);
+      throw new AppError(ERROR_CODES.INVALID_FEED_TYPE, 'Invalid feed type');
   }
 
   const communities = await Community.find({ visibility: 'public' }).sort(
@@ -93,7 +94,10 @@ async function updateCommunity(community, { description, banner }) {
 
 async function deleteCommunity(community) {
   if (community.deletedAt) {
-    throw new AppError('CONFLICT', 'Community is already deleted', 409);
+    throw new AppError(
+      ERROR_CODES.COMMUNITY_ALREADY_DELETED,
+      'Community is already deleted',
+    );
   }
 
   community.visibility = 'deleted';

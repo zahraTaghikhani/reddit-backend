@@ -4,13 +4,17 @@ const User = require('./user.model');
 const { toSafeUser } = require('./user.mapper');
 
 const AppError = require('../../errors/AppError');
+const ERROR_CODES = require('../../errors/errorCodes');
 
 async function createUser(userData) {
   const { username, password, role } = userData;
 
   const existingUser = await User.findOne({ username });
   if (existingUser) {
-    throw new AppError('USER_ALREADY_EXISTS', 'Username already taken', 409);
+    throw new AppError(
+      ERROR_CODES.USER_ALREADY_EXISTS,
+      'Username already taken',
+    );
   }
 
   const salt = await bcrypt.genSalt(12);
@@ -25,7 +29,7 @@ async function getUserById(userId) {
   const user = await User.findById(userId);
 
   if (!user) {
-    throw new AppError('NOT_FOUND', 'User not found', 404);
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
   }
 
   return toSafeUser(user);

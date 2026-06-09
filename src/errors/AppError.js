@@ -1,12 +1,11 @@
+const errorMap = require('./errorMap');
+
 class AppError extends Error {
-  constructor(
-    code = 'INTERNAL_ERROR',
-    message = 'Internal server error',
-    statusCode = 500,
-  ) {
+  constructor(message, errorCode) {
     super(message);
-    this.code = code;
-    this.statusCode = statusCode;
+
+    this.errorCode = errorCode;
+    this.statusCode = errorMap[errorCode];
 
     Error.captureStackTrace(this, this.constructor);
   }
