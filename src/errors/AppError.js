@@ -1,7 +1,7 @@
 const errorMap = require('./errorMap');
 
 class AppError extends Error {
-  constructor(message, errorCode) {
+  constructor(errorCode, message) {
     super(message);
 
     this.errorCode = errorCode;
