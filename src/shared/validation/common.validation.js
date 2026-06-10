@@ -25,7 +25,22 @@ const passwordRules = (label) =>
     .min(8, `${label} must be at least 8 characters long`)
     .max(128, `${label} must be at most 128 characters long`);
 
+const displayNameRules = z
+  .string({ invalid_type_error: 'Display name must be a string' })
+  .max(50, 'Display name cannot exceed 50 characters');
+
+const bioRules = z
+  .string({ invalid_type_error: 'Bio must be a string' })
+  .max(500, 'Bio cannot exceed 500 characters');
+
+const avatarUrlRules = z
+  .string({ invalid_type_error: 'Avatar url must be a string' })
+  .url('Avatar URL must be a valid URL');
+
 module.exports = {
   usernameRules,
   passwordRules,
+  displayNameRules,
+  bioRules,
+  avatarUrlRules,
 };
