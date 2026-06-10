@@ -8,10 +8,12 @@ const authSchemas = require('./auth.validation');
 
 const authenticate = require('../../middlewares/authenticate.middleware');
 const authorizeRoles = require('../../middlewares/authorizeRoles.middleware');
+const sanitizeBody = require('../../middlewares/sanitizeBody.middleware');
 
 router.post(
   '/register',
-  validate(authSchemas.authCredentialsSchema),
+  sanitizeBody,
+  validate(authSchemas.registerSchema),
   authController.register,
 );
 

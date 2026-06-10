@@ -13,7 +13,7 @@ const cryptoUtil = require('../../shared/security/crypto.util');
 
 const { toSafeUser } = require('../users/user.mapper');
 
-async function register({ username, password }) {
+async function register({ username, password, displayName, bio, avatarUrl }) {
   const existingUser = await User.findOne({ username }).lean();
   if (existingUser) {
     throw new AppError(
@@ -27,6 +27,9 @@ async function register({ username, password }) {
   const user = await User.create({
     username,
     passwordHash: hashedPassword,
+    displayName,
+    bio,
+    avatarUrl,
     lastLoginAt: new Date(),
   });
 
