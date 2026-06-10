@@ -27,8 +27,15 @@ const ERROR_CODES = {
   INVALID_FEED_TYPE: 'INVALID_FEED_TYPE',
   COMMUNITY_ALREADY_DELETED: 'COMMUNITY_ALREADY_DELETED',
 
-  //
+  // Generic / Security domain (global access control)
+  FORBIDDEN: 'FORBIDDEN',
+  NOT_FOUND: 'NOT_FOUND',
+  VALIDATION_FAILED: 'VALIDATION_FAILED',
+
+  // System / fallback errors
   INTERNAL_SERVER_ERROR: 'INTERNAL_SERVER_ERROR',
+
+  // request parsing errors
   INVALID_RESOURCE_ID: 'INVALID_RESOURCE_ID',
 };
 
