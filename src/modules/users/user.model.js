@@ -14,6 +14,27 @@ const UserSchema = new mongoose.Schema({
     maxlength: 30,
     match: /^[a-z0-9_]+$/,
   },
+
+  displayName: {
+    type: String,
+    trim: true,
+    maxlength: 50,
+    default: null,
+  },
+
+  bio: {
+    type: String,
+    trim: true,
+    maxlength: 500,
+    default: null,
+  },
+
+  avatarUrl: {
+    type: String,
+    trim: true,
+    default: null,
+  },
+
   passwordHash: {
     type: String,
     required: true,
