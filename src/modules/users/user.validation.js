@@ -3,6 +3,9 @@ const { z } = require('zod');
 const {
   usernameRules,
   passwordRules,
+  displayNameRules,
+  bioRules,
+  avatarUrlRules,
 } = require('../../shared/validation/common.validation');
 
 const roleRules = z
@@ -22,6 +25,9 @@ const createUserSchema = z
     username: usernameRules,
     password: passwordRules('Password'),
     role: roleRules,
+    displayName: displayNameRules.optional(),
+    bio: bioRules.optional(),
+    avatarUrl: avatarUrlRules.optional(),
   })
   .strict();
 
