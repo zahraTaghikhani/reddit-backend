@@ -1,4 +1,5 @@
 const AppError = require('../errors/AppError');
+const ERROR_CODES = require('../errors/errorCodes');
 
 function validate(schema) {
   return (req, res, next) => {
@@ -8,7 +9,11 @@ function validate(schema) {
     } catch (err) {
       if (err.name === 'ZodError') {
         return next(
-          new AppError('VALIDATION_ERROR', err.errors[0].message, 400),
+          new AppError(
+            ERROR_CODES.VALIDATION_FAILED,
+            err.errors[0].message,
+            400,
+          ),
         );
       }
 
