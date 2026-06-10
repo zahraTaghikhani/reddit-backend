@@ -1,4 +1,5 @@
 const AppError = require('../errors/AppError');
+const ERROR_CODES = require('../errors/errorCodes');
 
 function authorizeResourceAccess(
   Model,
@@ -21,13 +22,16 @@ function authorizeResourceAccess(
 
       if (!resource) {
         return next(
-          new AppError('NOT_FOUND', `${Model.modelName} not found`, 404),
+          new AppError(ERROR_CODES.NOT_FOUND, `${Model.modelName} not found`),
         );
       }
 
       if (resource[ownerField].toString() !== req.user.sub) {
         return next(
-          new AppError('FORBIDDEN', `You do not own this ${resourceName}`, 403),
+          new AppError(
+            ERROR_CODES.FORBIDDEN,
+            `You do not own this ${resourceName}`,
+          ),
         );
       }
 
