@@ -18,7 +18,7 @@ const registerSchema = z
   })
   .strict();
 
-const authCredentialsSchema = z
+const loginSchema = z
   .object({
     username: usernameRules,
     password: passwordRules('Password'),
@@ -33,7 +33,7 @@ const changePasswordSchema = z
   .strict();
 
 module.exports = {
-  authCredentialsSchema,
-  changePasswordSchema,
   registerSchema,
+  loginSchema,
+  changePasswordSchema,
 };

@@ -17,11 +17,7 @@ router.post(
   authController.register,
 );
 
-router.post(
-  '/login',
-  validate(authSchemas.authCredentialsSchema),
-  authController.login,
-);
+router.post('/login', validate(authSchemas.loginSchema), authController.login);
 
 router.post('/refresh', authController.refreshSession);
 
