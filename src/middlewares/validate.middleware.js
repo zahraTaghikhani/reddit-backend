@@ -9,11 +9,7 @@ function validate(schema) {
     } catch (err) {
       if (err.name === 'ZodError') {
         return next(
-          new AppError(
-            ERROR_CODES.VALIDATION_FAILED,
-            err.errors[0].message,
-            400,
-          ),
+          new AppError(ERROR_CODES.VALIDATION_FAILED, err.errors[0].message),
         );
       }
 
