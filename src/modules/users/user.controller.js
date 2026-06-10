@@ -6,9 +6,8 @@ const sendSuccess = require('../../utils/sendSuccess');
 const HTTP_STATUS = require('../../constants/statusCodes');
 
 async function createUser(req, res) {
-  const safeUser = await userService.createUser(req.body);
-
-  return sendSuccess(res, HTTP_STATUS.CREATED, { user: safeUser });
+  const user = await userService.createUser(req.body);
+  return sendSuccess(res, HTTP_STATUS.CREATED, { user });
 }
 
 async function getUserById(req, res) {
