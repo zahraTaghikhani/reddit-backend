@@ -1,4 +1,4 @@
-const bcrypt = require('bcryptjs');
+const { hashData } = require('../../shared/security/bcrypt.util');
 
 const User = require('./user.model');
 const { toSafeUser } = require('./user.mapper');
@@ -22,8 +22,7 @@ async function createUser({
     );
   }
 
-  const salt = await bcrypt.genSalt(12);
-  const passwordHash = await bcrypt.hash(password, salt);
+  const passwordHash = await hashData(password);
 
   const user = await User.create({
     username,
