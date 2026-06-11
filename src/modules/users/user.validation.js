@@ -37,7 +37,17 @@ const updateUserSchema = z
     bio: bioRules.optional(),
     avatarUrl: avatarUrlRules.optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (data) =>
+      data.role !== undefined ||
+      data.displayName !== undefined ||
+      data.bio !== undefined ||
+      data.avatarUrl !== undefined,
+    {
+      message: 'At least one field must be provided',
+    },
+  );
 
 const updateProfileSchema = z
   .object({
@@ -45,7 +55,16 @@ const updateProfileSchema = z
     bio: bioRules.optional(),
     avatarUrl: avatarUrlRules.optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (data) =>
+      data.displayName !== undefined ||
+      data.bio !== undefined ||
+      data.avatarUrl !== undefined,
+    {
+      message: 'At least one field must be provided',
+    },
+  );
 
 module.exports = {
   createUserSchema,
