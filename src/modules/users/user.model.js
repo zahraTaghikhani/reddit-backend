@@ -52,12 +52,6 @@ const UserSchema = new mongoose.Schema({
     default: 'user',
   },
 
-  // Moderation flag: suspended users cannot authenticate
-  isSuspended: {
-    type: Boolean,
-    default: false,
-  },
-
   // Brute-force protection
   failedLoginAttempts: {
     type: Number,

@@ -79,16 +79,14 @@ const authMiddleware = async (req, res, next) => {
 
     const user = await User.findOne({
       _id: userId,
-      isSuspended: false,
     })
       .select('_id role')
       .lean();
 
     if (!user) {
-      logger.warn('User validation failed', {
+      logger.warn('Authenticated user not found', {
         userId,
         sessionId,
-        reason: 'missing_or_inactive',
       });
 
       return next(new AppError(ERROR_CODES.USER_INACTIVE, 'User not active'));
