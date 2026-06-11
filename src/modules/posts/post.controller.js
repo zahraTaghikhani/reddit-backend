@@ -50,22 +50,10 @@ async function deletePost(req, res) {
   });
 }
 
-async function getPostsByAuthorId(req, res) {
-  const authorId = req.params.id;
-
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
-
-  const posts = await postService.getPostsByAuthorId(authorId, page, limit);
-
-  return sendSuccess(res, HTTP_STATUS.OK, { posts });
-}
-
 module.exports = {
   createPost: asyncHandler(createPost),
   getPostById: asyncHandler(getPostById),
   getNewFeed: asyncHandler(getNewFeed),
   updatePost: asyncHandler(updatePost),
   deletePost: asyncHandler(deletePost),
-  getPostsByAuthorId: asyncHandler(getPostsByAuthorId),
 };
