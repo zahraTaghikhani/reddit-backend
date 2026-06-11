@@ -14,7 +14,6 @@ const roleRules = z
     invalid_type_error: 'Role must be a string',
   })
   .trim()
-  .min(1, 'Role cannot be empty')
   .refine((value) => ['user', 'admin'].includes(value), {
     message: 'Role must be either user or admin',
   })
