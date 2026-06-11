@@ -38,7 +38,16 @@ const updateUserSchema = z.object({
   avatarUrl: avatarUrlRules.optional(),
 });
 
+const updateProfileSchema = z
+  .object({
+    displayName: displayNameRules.optional(),
+    bio: bioRules.optional(),
+    avatarUrl: avatarUrlRules.optional(),
+  })
+  .strict();
+
 module.exports = {
   createUserSchema,
   updateUserSchema,
+  updateProfileSchema,
 };
