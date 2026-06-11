@@ -1,6 +1,7 @@
 const asyncHandler = require('express-async-handler');
 
 const userService = require('./user.service');
+const postService = require('../posts/post.service');
 
 const sendSuccess = require('../../utils/sendSuccess');
 const HTTP_STATUS = require('../../constants/statusCodes');
@@ -18,8 +19,17 @@ async function updateUser(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { user });
 }
 
+async function getUserPage(req, res) {
+  const user = await userService.getUserByUsername(req.params.username);
+  const posts = await postService.getPostsByAuthorId(user.id);
+
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    user,
+    posts,
+  });
+}
 module.exports = {
   createUser: asyncHandler(createUser),
-  getUserByUsername: asyncHandler(getUserByUsername),
+  getUserPage: asyncHandler(getUserPage),
   updateUser: asyncHandler(updateUser),
 };
