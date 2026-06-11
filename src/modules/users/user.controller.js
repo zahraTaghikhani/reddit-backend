@@ -16,7 +16,16 @@ async function getUserById(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { user: safeUser });
 }
 
+async function updateUser(req, res) {
+  const user = await userService.updateUser({
+    username: req.params.username,
+    updates: req.body,
+  });
+  return sendSuccess(res, HTTP_STATUS.OK, { user });
+}
+
 module.exports = {
   createUser: asyncHandler(createUser),
   getUserById: asyncHandler(getUserById),
+  updateUser: asyncHandler(updateUser),
 };

@@ -23,4 +23,13 @@ router.post(
   userControllers.createUser,
 );
 
+router.patch(
+  '/:username',
+  authenticate,
+  authorizeRoles('admin'),
+  sanitizeBody,
+  validate(userSchemas.updateUserSchema),
+  userControllers.updateUser,
+);
+
 module.exports = router;
