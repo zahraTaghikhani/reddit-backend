@@ -30,12 +30,14 @@ const createUserSchema = z
   })
   .strict();
 
-const updateUserSchema = z.object({
-  role: roleRules,
-  displayName: displayNameRules.optional(),
-  bio: bioRules.optional(),
-  avatarUrl: avatarUrlRules.optional(),
-});
+const updateUserSchema = z
+  .object({
+    role: roleRules,
+    displayName: displayNameRules.optional(),
+    bio: bioRules.optional(),
+    avatarUrl: avatarUrlRules.optional(),
+  })
+  .strict();
 
 const updateProfileSchema = z
   .object({
