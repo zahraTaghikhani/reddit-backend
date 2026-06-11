@@ -10,9 +10,6 @@ const sanitizeBody = require('../../middlewares/sanitizeBody.middleware');
 const validate = require('../../middlewares/validate.middleware');
 const userSchemas = require('./user.validation');
 
-router.get('/me', authenticate, userControllers.getMe);
-router.get('/:username', userControllers.getUserPage);
-
 router.post(
   '/',
   authenticate,
@@ -21,6 +18,22 @@ router.post(
   validate(userSchemas.createUserSchema),
   userControllers.createUser,
 );
+
+router.get('/me', authenticate, userControllers.getMe);
+
+router.patch(
+  '/me',
+
+  authenticate,
+
+  sanitizeBody,
+
+  validate(userSchemas.updateProfileSchema),
+
+  userControllers.updateProfile,
+);
+
+router.get('/:username', userControllers.getUserPage);
 
 router.patch(
   '/:username',

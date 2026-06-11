@@ -73,6 +73,32 @@ async function updateUser({ username, updates = {} }) {
   return toSafeUser(user);
 }
 
+async function updateProfile(userId, updates = {}) {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  let hasChanges = false;
+  const allowedFields = ['displayName', 'bio', 'avatarUrl'];
+
+  for (const field of allowedFields) {
+    if (field in updates && updates[field] !== user[field]) {
+      user[field] = updates[field];
+      hasChanges = true;
+    }
+  }
+
+  if (!hasChanges) {
+    throw new AppError(ERROR_CODES.NO_CHANGES_DETECTED, 'No changes detected');
+  }
+
+  await user.save();
+
+  return toSafeUser(user);
+}
+
 async function getUserById(userId) {
   const user = await User.findById(userId);
 
@@ -88,4 +114,5 @@ module.exports = {
   getUserByUsername,
   getUserById,
   updateUser,
+  updateProfile,
 };

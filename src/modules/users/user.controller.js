@@ -19,6 +19,11 @@ async function updateUser(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { user });
 }
 
+async function updateProfile(req, res) {
+  const user = await userService.updateProfile(req.user.sub, req.body);
+  return sendSuccess(res, HTTP_STATUS.OK, { user });
+}
+
 async function getUserPage(req, res) {
   const user = await userService.getUserByUsername(req.params.username);
   const posts = await postService.getPostsByAuthorId(user.id);
@@ -39,4 +44,5 @@ module.exports = {
   getUserPage: asyncHandler(getUserPage),
   getMe: asyncHandler(getMe),
   updateUser: asyncHandler(updateUser),
+  updateProfile: asyncHandler(updateProfile),
 };
