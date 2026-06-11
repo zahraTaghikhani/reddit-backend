@@ -72,8 +72,20 @@ async function updateUser({ username, updates = {} }) {
 
   return toSafeUser(user);
 }
+
+async function getUserById(userId) {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  return toSafeUser(user);
+}
+
 module.exports = {
   createUser,
   getUserByUsername,
+  getUserById,
   updateUser,
 };

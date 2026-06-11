@@ -28,8 +28,15 @@ async function getUserPage(req, res) {
     posts,
   });
 }
+
+async function getMe(req, res) {
+  const user = await userService.getUserById(req.user.sub);
+  return sendSuccess(res, HTTP_STATUS.OK, { user });
+}
+
 module.exports = {
   createUser: asyncHandler(createUser),
   getUserPage: asyncHandler(getUserPage),
+  getMe: asyncHandler(getMe),
   updateUser: asyncHandler(updateUser),
 };

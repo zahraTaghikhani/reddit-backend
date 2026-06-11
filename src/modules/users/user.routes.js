@@ -1,6 +1,5 @@
 const express = require('express');
 const userControllers = require('./user.controller');
-const postController = require('../posts/post.controller');
 
 const router = express.Router();
 
@@ -11,6 +10,7 @@ const sanitizeBody = require('../../middlewares/sanitizeBody.middleware');
 const validate = require('../../middlewares/validate.middleware');
 const userSchemas = require('./user.validation');
 
+router.get('/me', authenticate, userControllers.getMe);
 router.get('/:username', userControllers.getUserPage);
 
 router.post(
