@@ -8,9 +8,14 @@ function validate(schema) {
       next();
     } catch (err) {
       if (err.name === 'ZodError') {
-        return next(
-          new AppError(ERROR_CODES.VALIDATION_FAILED, err.errors[0].message),
-        );
+        const firstError = err.errors[0];
+
+        const message =
+          firstError.code === 'unrecognized_keys'
+            ? `Unexpected field(s): ${firstError.keys.join(', ')}`
+            : firstError.message;
+
+        return next(new AppError(ERROR_CODES.VALIDATION_FAILED, message));
       }
 
       next(err);
