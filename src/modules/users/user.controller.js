@@ -10,11 +10,6 @@ async function createUser(req, res) {
   return sendSuccess(res, HTTP_STATUS.CREATED, { user });
 }
 
-async function getUserByUsername(req, res) {
-  const user = await userService.getUserByUsername(req.params.username);
-  return sendSuccess(res, HTTP_STATUS.OK, { user });
-}
-
 async function updateUser(req, res) {
   const user = await userService.updateUser({
     username: req.params.username,
