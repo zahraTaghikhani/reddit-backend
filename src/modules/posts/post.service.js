@@ -112,11 +112,6 @@ async function deletePost(post) {
 }
 
 async function getPostsByAuthorId(authorId, page = 1, limit = 10) {
-  const user = await User.findById(authorId);
-  if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
-  }
-
   const skip = (page - 1) * limit;
 
   const posts = await Post.find({ authorId, visibility: 'public' })
