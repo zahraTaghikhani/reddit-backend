@@ -17,7 +17,12 @@ router.post(
   authController.register,
 );
 
-router.post('/login', validate(authSchemas.loginSchema), authController.login);
+router.post(
+  '/login',
+  sanitizeBody,
+  validate(authSchemas.loginSchema),
+  authController.login,
+);
 
 router.post('/refresh', authController.refreshSession);
 
@@ -27,6 +32,7 @@ router.post('/logout-all', authenticate, authController.logoutAll);
 router.post(
   '/change-password',
   authenticate,
+  sanitizeBody,
   validate(authSchemas.changePasswordSchema),
   authController.changePassword,
 );

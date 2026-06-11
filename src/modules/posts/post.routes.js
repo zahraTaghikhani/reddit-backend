@@ -10,10 +10,12 @@ const postSchemas = require('./post.validation');
 const authenticate = require('../../middlewares/authenticate.middleware');
 const validate = require('../../middlewares/validate.middleware');
 const authorizeResourceAccess = require('../../middlewares/authorizeResourceAccess.middleware');
+const sanitizeBody = require('../../middlewares/sanitizeBody.middleware');
 
 router.post(
   '/',
   authenticate,
+  sanitizeBody,
   validate(postSchemas.createPostSchema),
   postController.createPost,
 );
@@ -25,6 +27,7 @@ router.patch(
   '/:id',
   authenticate,
   authorizeResourceAccess(Post, 'authorId'),
+  sanitizeBody,
   validate(postSchemas.updatePostSchema),
   postController.updatePost,
 );

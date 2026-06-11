@@ -10,10 +10,12 @@ const communitySchemas = require('./community.validation');
 const authenticate = require('../../middlewares/authenticate.middleware');
 const authorizeResourceAccess = require('../../middlewares/authorizeResourceAccess.middleware');
 const validate = require('../../middlewares/validate.middleware');
+const sanitizeBody = require('../../middlewares/sanitizeBody.middleware');
 
 router.post(
   '/',
   authenticate,
+  sanitizeBody,
   validate(communitySchemas.createCommunitySchema),
   communityController.createCommunity,
 );
@@ -26,6 +28,7 @@ router.patch(
   '/:handle',
   authenticate,
   authorizeResourceAccess(Community, 'createdBy', 'handle', 'nameKey'),
+  sanitizeBody,
   validate(communitySchemas.updateCommunitySchema),
   communityController.updateCommunity,
 );
