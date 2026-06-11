@@ -106,10 +106,7 @@ async function login({ username, password }) {
 
 const refreshSession = async (refreshToken) => {
   if (!refreshToken) {
-    throw new AppError(
-      ERROR_CODES.REFRESH_TOKEN_REQUIRED,
-      'Refresh token is required',
-    );
+    throw new AppError(ERROR_CODES.SESSION_REQUIRED, 'Session is required');
   }
 
   const incomingHash = cryptoUtil.hashToken(refreshToken);
@@ -146,10 +143,7 @@ const refreshSession = async (refreshToken) => {
     if (expiredSession) {
       await expiredSession.deleteOne();
 
-      throw new AppError(
-        ERROR_CODES.REFRESH_TOKEN_EXPIRED,
-        'Refresh token expired',
-      );
+      throw new AppError(ERROR_CODES.SESSION_EXPIRED, 'Session expired');
     }
 
     // Reuse detection
@@ -161,14 +155,14 @@ const refreshSession = async (refreshToken) => {
       await Session.deleteMany({ userId: reusedSession.userId });
 
       throw new AppError(
-        ERROR_CODES.REFRESH_TOKEN_REUSE_DETECTED,
-        'Refresh token reuse detected. All sessions revoked.',
+        ERROR_CODES.SESSION_REUSE,
+        'Session reuse detected. All sessions revoked.',
       );
     }
 
     throw new AppError(
-      ERROR_CODES.INVALID_REFRESH_TOKEN,
-      'Invalid refresh token',
+      ERROR_CODES.SESSION_NOT_FOUND,
+      'Session not found or invalid',
     );
   }
 
