@@ -16,14 +16,13 @@ const roleRules = z
   .trim()
   .refine((value) => ['user', 'admin'].includes(value), {
     message: 'Role must be either user or admin',
-  })
-  .optional();
+  });
 
 const createUserSchema = z
   .object({
     username: usernameRules,
     password: passwordRules('Password'),
-    role: roleRules,
+    role: roleRules.optional(),
     displayName: displayNameRules.optional(),
     bio: bioRules.optional(),
     avatarUrl: avatarUrlRules.optional(),
@@ -32,7 +31,7 @@ const createUserSchema = z
 
 const updateUserSchema = z
   .object({
-    role: roleRules,
+    role: roleRules.optional(),
     displayName: displayNameRules.optional(),
     bio: bioRules.optional(),
     avatarUrl: avatarUrlRules.optional(),
