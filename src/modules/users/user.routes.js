@@ -11,8 +11,8 @@ const sanitizeBody = require('../../middlewares/sanitizeBody.middleware');
 const validate = require('../../middlewares/validate.middleware');
 const userSchemas = require('./user.validation');
 
-router.get('/:id', userControllers.getUserById);
-router.get('/:id/posts', postController.getPostsByAuthorId);
+router.get('/:username', userControllers.getUserByUsername);
+// router.get('/:id/posts', postController.getPostsByAuthorId);
 
 router.post(
   '/',

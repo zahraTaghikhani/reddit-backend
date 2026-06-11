@@ -10,10 +10,9 @@ async function createUser(req, res) {
   return sendSuccess(res, HTTP_STATUS.CREATED, { user });
 }
 
-async function getUserById(req, res) {
-  const safeUser = await userService.getUserById(req.params.id);
-
-  return sendSuccess(res, HTTP_STATUS.OK, { user: safeUser });
+async function getUserByUsername(req, res) {
+  const user = await userService.getUserByUsername(req.params.username);
+  return sendSuccess(res, HTTP_STATUS.OK, { user });
 }
 
 async function updateUser(req, res) {
@@ -26,6 +25,6 @@ async function updateUser(req, res) {
 
 module.exports = {
   createUser: asyncHandler(createUser),
-  getUserById: asyncHandler(getUserById),
+  getUserByUsername: asyncHandler(getUserByUsername),
   updateUser: asyncHandler(updateUser),
 };
