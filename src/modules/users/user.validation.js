@@ -31,6 +31,14 @@ const createUserSchema = z
   })
   .strict();
 
+const updateUserSchema = z.object({
+  role: roleRules,
+  displayName: displayNameRules.optional(),
+  bio: bioRules.optional(),
+  avatarUrl: avatarUrlRules.optional(),
+});
+
 module.exports = {
   createUserSchema,
+  updateUserSchema,
 };
