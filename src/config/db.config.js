@@ -4,29 +4,37 @@ const logger = require('../utils/logger');
 function getMongoUri() {
   const env = process.env.NODE_ENV || 'development';
 
+  let uri;
+
   if (env === 'test') {
-    return process.env.MONGO_URI_TEST;
+    uri = process.env.MONGO_URI_TEST;
+  } else if (env === 'production') {
+    uri = process.env.MONGO_URI_PROD;
+  } else {
+    uri = process.env.MONGO_URI_DEV;
   }
 
-  if (env === 'production') {
-    return process.env.MONGO_URI_PROD;
+  if (!uri) {
+    throw new Error(`Mongo URI not configured for environment: ${env}`);
   }
 
-  return process.env.MONGO_URI_DEV;
+  return uri;
 }
 
 async function connectDB() {
   const uri = getMongoUri();
 
-  mongoose.set('debug', (collectionName, method, query, doc) => {
-    logger.debug({
-      msg: `Mongoose Operation`,
-      collection: collectionName,
-      method: method,
-      query: query,
-      doc: doc,
+  if (process.env.NODE_ENV !== 'production') {
+    mongoose.set('debug', (collectionName, method, query, doc) => {
+      logger.debug({
+        msg: 'Mongoose Operation',
+        collection: collectionName,
+        method,
+        query,
+        doc,
+      });
     });
-  });
+  }
 
   try {
     await mongoose.connect(uri, {
