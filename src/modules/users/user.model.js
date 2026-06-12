@@ -46,10 +46,16 @@ const UserSchema = new mongoose.Schema({
     required: true,
   },
 
+  // Account metadate
   createdAt: {
     type: Date,
     default: Date.now,
     immutable: true,
+  },
+
+  deletedAt: {
+    type: Date,
+    default: null,
   },
 
   // Authorization
