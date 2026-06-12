@@ -2,6 +2,10 @@ const { hashData } = require('../../shared/security/bcrypt.util');
 
 const User = require('./user.model');
 const { toSafeUser } = require('./user.mapper');
+const {
+  findActiveUserBy,
+  findAnyUserBy,
+} = require('../../shared/queries/user.query');
 
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
@@ -14,7 +18,7 @@ async function createUser({
   bio,
   avatarUrl,
 }) {
-  const existingUser = await User.findOne({ username });
+  const existingUser = await findAnyUserBy('username', username);
   if (existingUser) {
     throw new AppError(
       ERROR_CODES.USER_ALREADY_EXISTS,
@@ -37,7 +41,7 @@ async function createUser({
 }
 
 async function getUserByUsername(username) {
-  const user = await User.findOne({ username });
+  const user = await findAnyUserBy('username', username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
@@ -47,10 +51,14 @@ async function getUserByUsername(username) {
 }
 
 async function updateUser({ username, updates = {} }) {
-  const user = await User.findOne({ username });
+  const user = await findAnyUserBy('username', username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  if (user.deletedAt) {
+    throw new AppError(ERROR_CODES.USER_DELETED, 'User is deleted');
   }
 
   let hasChanges = false;
@@ -100,7 +108,7 @@ async function updateProfile(userId, updates = {}) {
 }
 
 async function getUserById(userId) {
-  const user = await User.findById(userId);
+  const user = await findActiveUserBy('_id', userId);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
@@ -110,13 +118,14 @@ async function getUserById(userId) {
 }
 
 async function deleteUser(username) {
-  const user = await User.findOne({
-    username,
-    deletedAt: null,
-  });
+  const user = await findAnyUserBy('username', username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found or deleted');
+  }
+
+  if (user.deletedAt) {
+    throw new AppError(ERROR_CODES.USER_DELETED, 'User is deleted');
   }
 
   user.deletedAt = new Date();
