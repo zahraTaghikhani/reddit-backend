@@ -39,10 +39,18 @@ async function getMe(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { user });
 }
 
+async function deleteUser(req, res) {
+  await userService.deleteUser(req.params.username);
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    message: 'User deleted successfully',
+  });
+}
+
 module.exports = {
   createUser: asyncHandler(createUser),
   getUserPage: asyncHandler(getUserPage),
   getMe: asyncHandler(getMe),
   updateUser: asyncHandler(updateUser),
   updateProfile: asyncHandler(updateProfile),
+  deleteUser: asyncHandler(deleteUser),
 };

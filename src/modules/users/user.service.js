@@ -109,10 +109,28 @@ async function getUserById(userId) {
   return toSafeUser(user);
 }
 
+async function deleteUser(username) {
+  const user = await User.findOne({
+    username,
+    deletedAt: null,
+  });
+
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found or deleted');
+  }
+
+  user.deletedAt = new Date();
+
+  await user.save();
+
+  return toSafeUser(user);
+}
+
 module.exports = {
   createUser,
   getUserByUsername,
   getUserById,
   updateUser,
   updateProfile,
+  deleteUser,
 };

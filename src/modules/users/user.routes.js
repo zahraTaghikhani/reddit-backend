@@ -44,4 +44,11 @@ router.patch(
   userControllers.updateUser,
 );
 
+router.delete(
+  '/:username',
+  authenticate,
+  authorizeRoles('admin'),
+  userControllers.deleteUser,
+);
+
 module.exports = router;
