@@ -32,6 +32,10 @@ async function createPost({ authorId, title, body, communityId }) {
     $set: { lastActivityAt: new Date() },
   });
 
+  await User.findByIdAndUpdate(authorId, {
+    $inc: { postCount: 1 },
+  });
+
   return toPostResponse(post);
 }
 
@@ -108,6 +112,10 @@ async function deletePost(post) {
   await Community.findByIdAndUpdate(post.communityId, {
     $inc: { postCount: -1 },
     $set: { lastActivityAt: new Date() },
+  });
+
+  await User.findByIdAndUpdate(post.authorId, {
+    $inc: { postCount: -1 },
   });
 }
 
