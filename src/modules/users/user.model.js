@@ -35,10 +35,17 @@ const UserSchema = new mongoose.Schema({
     default: null,
   },
 
+  postCount: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+
   passwordHash: {
     type: String,
     required: true,
   },
+
   createdAt: {
     type: Date,
     default: Date.now,
