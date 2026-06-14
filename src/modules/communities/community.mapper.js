@@ -7,6 +7,8 @@ module.exports = (community) => {
     name: community.name,
     nameKey: community.nameKey,
 
+    memberCount: community.memberCount,
+
     description: community.description,
     banner: community.banner,
 
