@@ -1,6 +1,9 @@
 const { hashData } = require('../../shared/security/bcrypt.util');
 
 const User = require('./user.model');
+const Session = require('../auth/session.model');
+
+const bcryptUtil = require('../../shared/security/bcrypt.util');
 const { toSafeUser } = require('./user.mapper');
 const {
   findActiveUserBy,
@@ -135,6 +138,25 @@ async function deleteUser(username) {
   return toSafeUser(user);
 }
 
+async function changeUserPassword({ username, newPassword }) {
+  const user = await findAnyUserBy('username', username);
+
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  if (user.deletedAt) {
+    throw new AppError(ERROR_CODES.USER_DELETED, 'User is deleted');
+  }
+
+  user.passwordHash = await bcryptUtil.hashData(newPassword);
+  await user.save();
+
+  await Session.deleteMany({ userId: user._id });
+
+  return true;
+}
+
 module.exports = {
   createUser,
   getUserByUsername,
@@ -142,4 +164,5 @@ module.exports = {
   updateUser,
   updateProfile,
   deleteUser,
+  changeUserPassword,
 };

@@ -44,6 +44,15 @@ router.patch(
   userControllers.updateUser,
 );
 
+router.patch(
+  '/:username/change-password',
+  authenticate,
+  authorizeRoles('admin'),
+  sanitizeBody,
+  validate(userSchemas.changeUserPasswordSchema),
+  userControllers.changeUserPassword,
+);
+
 router.delete(
   '/:username',
   authenticate,

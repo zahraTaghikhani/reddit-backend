@@ -46,6 +46,20 @@ async function deleteUser(req, res) {
   });
 }
 
+async function changeUserPassword(req, res) {
+  const { username } = req.params;
+  const { newPassword } = req.body;
+
+  await userService.changeUserPassword({
+    username,
+    newPassword,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    message: 'Password changed successfully',
+  });
+}
+
 module.exports = {
   createUser: asyncHandler(createUser),
   getUserPage: asyncHandler(getUserPage),
@@ -53,4 +67,5 @@ module.exports = {
   updateUser: asyncHandler(updateUser),
   updateProfile: asyncHandler(updateProfile),
   deleteUser: asyncHandler(deleteUser),
+  changeUserPassword: asyncHandler(changeUserPassword),
 };
