@@ -121,7 +121,7 @@ async function deleteUser(username) {
   const user = await findAnyUserBy('username', username);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found or deleted');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
   }
 
   if (user.deletedAt) {
