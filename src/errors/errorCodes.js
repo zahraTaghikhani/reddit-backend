@@ -29,6 +29,7 @@ const ERROR_CODES = {
 
   // Community Membership
   COMMUNITY_ALREADY_JOINED: 'COMMUNITY_ALREADY_JOINED',
+  COMMUNITY_NOT_JOINED: 'COMMUNITY_NOT_JOINED',
 
   // Generic / Security domain (global access control)
   FORBIDDEN: 'FORBIDDEN',

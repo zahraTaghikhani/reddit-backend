@@ -33,6 +33,7 @@ const errorMap = {
 
   // Community Membership
   [ERROR_CODES.COMMUNITY_ALREADY_JOINED]: HTTP_STATUS.CONFLICT,
+  [ERROR_CODES.COMMUNITY_NOT_JOINED]: HTTP_STATUS.NOT_FOUND,
 
   // Generic / Security domain (global access control)
   [ERROR_CODES.FORBIDDEN]: HTTP_STATUS.FORBIDDEN,
