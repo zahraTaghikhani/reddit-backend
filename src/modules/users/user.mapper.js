@@ -1,10 +1,10 @@
 function toSafeUser(user) {
   return {
     id: user._id,
-    username: user.username,
+    username: user.deletedAt ? '[deleted]' : user.username,
+    displayName: user.deletedAt ? '[deleted]' : user.displayName,
     role: user.role,
     createdAt: user.createdAt,
-    displayName: user.displayName,
     bio: user.bio,
     avatarUrl: user.avatarUrl,
   };
