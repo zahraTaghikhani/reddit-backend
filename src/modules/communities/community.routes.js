@@ -28,6 +28,8 @@ router.get('/:name', communityController.getCommunityPage);
 
 router.get('/', communityController.getCommunitiesFeed);
 
+router.get('/:name/members', communityController.getCommunityMembers);
+
 router.patch(
   '/:name',
   authenticate,

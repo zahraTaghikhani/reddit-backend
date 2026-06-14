@@ -6,6 +6,7 @@ const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
 
 const toCommunityResponse = require('./community.mapper');
+const { toSafeUser } = require('../users/user.mapper');
 
 async function createCommunity({ createdBy, name, description, banner }) {
   const nameKey = name.trim().toLowerCase();
@@ -194,6 +195,33 @@ async function leaveCommunity({ userId, communityName }) {
   return toCommunityResponse(updatedCommunity);
 }
 
+async function getCommunityMembers({ communityName, page = 1, limit = 10 }) {
+  const nameKey = communityName.trim().toLowerCase();
+
+  const community = await Community.findOne({
+    nameKey,
+    visibility: 'public',
+  });
+
+  if (!community) {
+    throw new AppError(
+      ERROR_CODES.COMMUNITY_NOT_FOUND,
+
+      'Community not found',
+    );
+  }
+
+  const skip = (page - 1) * limit;
+
+  const members = await CommunityMembership.find({ communityId: community._id })
+    .populate('userId')
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit);
+
+  return members.map((m) => toSafeUser(m.userId));
+}
+
 module.exports = {
   createCommunity,
   getCommunityByName,
@@ -202,4 +230,5 @@ module.exports = {
   deleteCommunity,
   joinCommunity,
   leaveCommunity,
+  getCommunityMembers,
 };

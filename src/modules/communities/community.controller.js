@@ -2,7 +2,6 @@ const asyncHandler = require('express-async-handler');
 
 const communityService = require('./community.service');
 const postService = require('../posts/post.service');
-const userService = require('../users/user.service');
 
 const sendSuccess = require('../../utils/sendSuccess');
 const HTTP_STATUS = require('../../constants/statusCodes');
@@ -81,6 +80,21 @@ async function leaveCommunity(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { community });
 }
 
+async function getCommunityMembers(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+
+  const communityName = req.params.name;
+
+  const members = await communityService.getCommunityMembers({
+    communityName,
+    page,
+    limit,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, { members });
+}
+
 module.exports = {
   createCommunity: asyncHandler(createCommunity),
   getCommunityPage: asyncHandler(getCommunityPage),
@@ -89,4 +103,5 @@ module.exports = {
   deleteCommunity: asyncHandler(deleteCommunity),
   joinCommunity: asyncHandler(joinCommunity),
   leaveCommunity: asyncHandler(leaveCommunity),
+  getCommunityMembers: asyncHandler(getCommunityMembers),
 };
