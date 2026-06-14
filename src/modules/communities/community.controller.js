@@ -69,6 +69,18 @@ async function joinCommunity(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { community });
 }
 
+async function leaveCommunity(req, res) {
+  const communityName = req.params.name;
+  const userId = req.user.sub;
+
+  const community = await communityService.leaveCommunity({
+    userId,
+    communityName,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, { community });
+}
+
 module.exports = {
   createCommunity: asyncHandler(createCommunity),
   getCommunityPage: asyncHandler(getCommunityPage),
@@ -76,4 +88,5 @@ module.exports = {
   updateCommunity: asyncHandler(updateCommunity),
   deleteCommunity: asyncHandler(deleteCommunity),
   joinCommunity: asyncHandler(joinCommunity),
+  leaveCommunity: asyncHandler(leaveCommunity),
 };

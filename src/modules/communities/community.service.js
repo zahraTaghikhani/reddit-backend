@@ -149,6 +149,51 @@ async function joinCommunity({ userId, communityName }) {
   return toCommunityResponse(updatedCommunity);
 }
 
+async function leaveCommunity({ userId, communityName }) {
+  const nameKey = communityName.trim().toLowerCase();
+
+  const community = await Community.findOne({
+    nameKey,
+    visibility: 'public',
+  });
+
+  if (!community) {
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
+  }
+
+  const existingMembership = await CommunityMembership.findOne({
+    userId,
+    communityId: community._id,
+  });
+
+  // Can't leave if not a member
+  if (!existingMembership) {
+    throw new AppError(
+      ERROR_CODES.COMMUNITY_NOT_JOINED,
+      'You are not a member',
+    );
+  }
+
+  await CommunityMembership.deleteOne({
+    userId,
+    communityId: community._id,
+  });
+
+  // Decrease memberCount and joinedCommunityCount by 1
+  const updatedCommunity = await Community.findByIdAndUpdate(
+    community._id,
+    {
+      $inc: { memberCount: -1 },
+      $set: { lastActivityAt: new Date() },
+    },
+    { new: true },
+  );
+
+  await User.updateOne({ _id: userId }, { $inc: { joinedCommunityCount: -1 } });
+
+  return toCommunityResponse(updatedCommunity);
+}
+
 module.exports = {
   createCommunity,
   getCommunityByName,
@@ -156,4 +201,5 @@ module.exports = {
   updateCommunity,
   deleteCommunity,
   joinCommunity,
+  leaveCommunity,
 };

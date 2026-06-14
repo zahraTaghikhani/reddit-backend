@@ -20,6 +20,10 @@ router.post(
   communityController.createCommunity,
 );
 
+router.post('/:name/join', authenticate, communityController.joinCommunity);
+
+router.post('/:name/leave', authenticate, communityController.leaveCommunity);
+
 router.get('/:name', communityController.getCommunityPage);
 
 router.get('/', communityController.getCommunitiesFeed);
@@ -40,6 +44,6 @@ router.delete(
   communityController.deleteCommunity,
 );
 
-router.post('/:name/join', authenticate, communityController.joinCommunity);
+router.post('/:name/leave', authenticate, communityController.leaveCommunity);
 
 module.exports = router;
