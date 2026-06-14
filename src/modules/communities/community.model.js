@@ -42,6 +42,12 @@ const communitySchema = new mongoose.Schema(
       index: true,
     },
 
+    memberCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     // Visibility / Moderation
     visibility: {
       type: String,
