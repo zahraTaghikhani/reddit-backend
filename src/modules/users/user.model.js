@@ -46,6 +46,12 @@ const UserSchema = new mongoose.Schema({
     required: true,
   },
 
+  joinedCommunityCount: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+
   // Account metadate
   createdAt: {
     type: Date,
