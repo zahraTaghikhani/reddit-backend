@@ -2,6 +2,7 @@ const asyncHandler = require('express-async-handler');
 
 const communityService = require('./community.service');
 const postService = require('../posts/post.service');
+const userService = require('../users/user.service');
 
 const sendSuccess = require('../../utils/sendSuccess');
 const HTTP_STATUS = require('../../constants/statusCodes');
@@ -56,10 +57,23 @@ async function getCommunityPage(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { community, posts });
 }
 
+async function joinCommunity(req, res) {
+  const communityName = req.params.name;
+  const userId = req.user.sub;
+
+  const community = await communityService.joinCommunity({
+    userId,
+    communityName,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, { community });
+}
+
 module.exports = {
   createCommunity: asyncHandler(createCommunity),
   getCommunityPage: asyncHandler(getCommunityPage),
   getCommunitiesFeed: asyncHandler(getCommunitiesFeed),
   updateCommunity: asyncHandler(updateCommunity),
   deleteCommunity: asyncHandler(deleteCommunity),
+  joinCommunity: asyncHandler(joinCommunity),
 };

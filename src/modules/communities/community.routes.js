@@ -40,4 +40,6 @@ router.delete(
   communityController.deleteCommunity,
 );
 
+router.post('/:name/join', authenticate, communityController.joinCommunity);
+
 module.exports = router;

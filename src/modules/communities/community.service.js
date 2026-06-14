@@ -1,4 +1,6 @@
 const Community = require('./community.model');
+const CommunityMembership = require('./communityMembership.model');
+const User = require('../users/user.model');
 
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
@@ -106,10 +108,52 @@ async function deleteCommunity(community) {
   await community.save();
 }
 
+async function joinCommunity({ userId, communityName }) {
+  const nameKey = communityName.trim().toLowerCase();
+  const community = await Community.findOne({ nameKey, visibility: 'public' });
+  if (!community) {
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
+  }
+
+  // Prevent duplicate membership
+  const existingMembership = await CommunityMembership.findOne({
+    userId,
+    communityId: community._id,
+  });
+
+  if (existingMembership) {
+    throw new AppError(
+      ERROR_CODES.COMMUNITY_ALREADY_JOINED,
+      'Already joined community',
+    );
+  }
+
+  await CommunityMembership.create({
+    userId,
+    communityId: community._id,
+    joinedAt: new Date(),
+  });
+
+  // increase memberCount and joinedCommunityCount by 1
+  const updatedCommunity = await Community.findByIdAndUpdate(
+    community._id,
+    {
+      $inc: { memberCount: 1 },
+      $set: { lastActivityAt: new Date() },
+    },
+    { new: true },
+  );
+
+  await User.updateOne({ _id: userId }, { $inc: { joinedCommunityCount: 1 } });
+
+  return toCommunityResponse(updatedCommunity);
+}
+
 module.exports = {
   createCommunity,
   getCommunityByName,
   getCommunitiesFeed,
   updateCommunity,
   deleteCommunity,
+  joinCommunity,
 };
