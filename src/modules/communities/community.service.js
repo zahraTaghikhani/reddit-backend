@@ -30,8 +30,8 @@ async function createCommunity({ createdBy, name, description, banner }) {
   return toCommunityResponse(community);
 }
 
-async function getCommunityByHandle(handle) {
-  const nameKey = handle.trim().toLowerCase();
+async function getCommunityByName(name) {
+  const nameKey = name.trim().toLowerCase();
 
   const community = await Community.findOne({ nameKey, visibility: 'public' });
 
@@ -108,7 +108,7 @@ async function deleteCommunity(community) {
 
 module.exports = {
   createCommunity,
-  getCommunityByHandle,
+  getCommunityByName,
   getCommunitiesFeed,
   updateCommunity,
   deleteCommunity,

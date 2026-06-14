@@ -20,23 +20,23 @@ router.post(
   communityController.createCommunity,
 );
 
-router.get('/:handle', communityController.getCommunityPage);
+router.get('/:name', communityController.getCommunityPage);
 
 router.get('/', communityController.getCommunitiesFeed);
 
 router.patch(
-  '/:handle',
+  '/:name',
   authenticate,
-  authorizeResourceAccess(Community, 'createdBy', 'handle', 'nameKey'),
+  authorizeResourceAccess(Community, 'createdBy', 'name', 'nameKey'),
   sanitizeBody,
   validate(communitySchemas.updateCommunitySchema),
   communityController.updateCommunity,
 );
 
 router.delete(
-  '/:handle',
+  '/:name',
   authenticate,
-  authorizeResourceAccess(Community, 'createdBy', 'handle', 'nameKey'),
+  authorizeResourceAccess(Community, 'createdBy', 'name', 'nameKey'),
   communityController.deleteCommunity,
 );
 

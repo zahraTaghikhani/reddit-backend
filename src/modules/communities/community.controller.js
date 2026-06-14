@@ -48,9 +48,9 @@ async function deleteCommunity(req, res) {
 }
 
 async function getCommunityPage(req, res) {
-  const handle = req.params.handle;
+  const communityName = req.params.name;
 
-  const community = await communityService.getCommunityByHandle(handle);
+  const community = await communityService.getCommunityByName(communityName);
   const posts = await postService.getPostsByCommunityId(community.id);
 
   return sendSuccess(res, HTTP_STATUS.OK, { community, posts });
