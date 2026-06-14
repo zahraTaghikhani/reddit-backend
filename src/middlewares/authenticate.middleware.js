@@ -5,7 +5,7 @@ const ERROR_CODES = require('../errors/errorCodes');
 
 const jwtUtil = require('../shared/security/jwt.util');
 const logger = require('../utils/logger');
-const { findActiveUserBy } = require('../shared/queries/user.query');
+const { findAnyUserBy } = require('../shared/queries/user.query');
 
 const Session = require('../modules/auth/session.model');
 
@@ -77,7 +77,7 @@ const authMiddleware = async (req, res, next) => {
       return next(new AppError(ERROR_CODES.SESSION_EXPIRED, 'Session expired'));
     }
 
-    const user = await findActiveUserBy('_id', userId);
+    const user = await findAnyUserBy('_id', userId);
 
     if (!user) {
       logger.warn('Authenticated user not found', {
@@ -85,7 +85,16 @@ const authMiddleware = async (req, res, next) => {
         sessionId,
       });
 
-      return next(new AppError(ERROR_CODES.USER_INACTIVE, 'User not active'));
+      return next(new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found'));
+    }
+
+    if (user.deletedAt) {
+      logger.warn('Authenticated user is deleted', {
+        userId,
+        sessionId,
+      });
+
+      return next(new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found'));
     }
 
     req.user = {
