@@ -65,8 +65,13 @@ const updateProfileSchema = z
     },
   );
 
+const changeUserPasswordSchema = z.object({
+  newPassword: passwordRules('newPassword'),
+});
+
 module.exports = {
   createUserSchema,
   updateUserSchema,
   updateProfileSchema,
+  changeUserPasswordSchema,
 };
