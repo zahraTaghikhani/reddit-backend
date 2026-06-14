@@ -157,6 +157,21 @@ async function changeUserPassword({ username, newPassword }) {
   return true;
 }
 
+async function deleteAccount(userId) {
+  const user = await findActiveUserBy('_id', userId);
+
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  await Session.deleteMany({ userId });
+
+  user.deletedAt = new Date();
+  await user.save();
+
+  return true;
+}
+
 module.exports = {
   createUser,
   getUserByUsername,
@@ -165,4 +180,5 @@ module.exports = {
   updateProfile,
   deleteUser,
   changeUserPassword,
+  deleteAccount,
 };

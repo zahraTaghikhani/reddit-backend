@@ -53,6 +53,8 @@ router.patch(
   userControllers.changeUserPassword,
 );
 
+router.delete('/me', authenticate, userControllers.deleteAccount);
+
 router.delete(
   '/:username',
   authenticate,

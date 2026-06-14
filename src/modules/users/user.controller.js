@@ -6,6 +6,8 @@ const postService = require('../posts/post.service');
 const sendSuccess = require('../../utils/sendSuccess');
 const HTTP_STATUS = require('../../constants/statusCodes');
 
+const authConfig = require('../../config/auth.config');
+
 async function createUser(req, res) {
   const user = await userService.createUser(req.body);
   return sendSuccess(res, HTTP_STATUS.CREATED, { user });
@@ -60,6 +62,17 @@ async function changeUserPassword(req, res) {
   });
 }
 
+async function deleteAccount(req, res) {
+  const userId = req.user.sub;
+
+  await userService.deleteAccount(userId);
+  res.clearCookie('refreshToken', authConfig.refreshCookie);
+
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    message: 'Account deleted successfully',
+  });
+}
+
 module.exports = {
   createUser: asyncHandler(createUser),
   getUserPage: asyncHandler(getUserPage),
@@ -68,4 +81,5 @@ module.exports = {
   updateProfile: asyncHandler(updateProfile),
   deleteUser: asyncHandler(deleteUser),
   changeUserPassword: asyncHandler(changeUserPassword),
+  deleteAccount: asyncHandler(deleteAccount),
 };
