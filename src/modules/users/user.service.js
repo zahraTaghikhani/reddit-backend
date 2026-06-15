@@ -2,9 +2,11 @@ const { hashData } = require('../../shared/security/bcrypt.util');
 
 const User = require('./user.model');
 const Session = require('../auth/session.model');
+const CommunityMembership = require('../communities/communityMembership.model');
 
 const bcryptUtil = require('../../shared/security/bcrypt.util');
 const { toSafeUser } = require('./user.mapper');
+const toCommunityResponse = require('../communities/community.mapper');
 const {
   findActiveUserBy,
   findAnyUserBy,
@@ -172,6 +174,18 @@ async function deleteAccount(userId) {
   return true;
 }
 
+async function getJoinedCommunities({ userId, page = 1, limit = 10 }) {
+  const skip = (page - 1) * limit;
+
+  const communities = await CommunityMembership.find({ userId })
+    .populate('communityId')
+    .sort({ joinedAt: -1 })
+    .skip(skip)
+    .limit(limit);
+
+  return communities.map((c) => toCommunityResponse(c.communityId));
+}
+
 module.exports = {
   createUser,
   getUserByUsername,
@@ -181,4 +195,5 @@ module.exports = {
   deleteUser,
   changeUserPassword,
   deleteAccount,
+  getJoinedCommunities,
 };
