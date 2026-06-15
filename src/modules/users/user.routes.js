@@ -19,31 +19,29 @@ router.post(
   userControllers.createUser,
 );
 
+// Current user
 router.get('/me', authenticate, userControllers.getMe);
 
 router.patch(
   '/me',
-
   authenticate,
-
   sanitizeBody,
-
   validate(userSchemas.updateProfileSchema),
-
   userControllers.updateProfile,
 );
 
-router.get('/:username', userControllers.getUserPage);
-
-router.patch(
-  '/:username',
+router.get(
+  '/me/communities',
   authenticate,
-  authorizeRoles('admin'),
-  sanitizeBody,
-  validate(userSchemas.updateUserSchema),
-  userControllers.updateUser,
+  userControllers.getMyJoinedCommunities,
 );
 
+router.delete('/me', authenticate, userControllers.deleteAccount);
+
+// User public resources
+router.get('/:username', userControllers.getUserPage);
+
+// Admin actions
 router.patch(
   '/:username/change-password',
   authenticate,
@@ -53,7 +51,14 @@ router.patch(
   userControllers.changeUserPassword,
 );
 
-router.delete('/me', authenticate, userControllers.deleteAccount);
+router.patch(
+  '/:username',
+  authenticate,
+  authorizeRoles('admin'),
+  sanitizeBody,
+  validate(userSchemas.updateUserSchema),
+  userControllers.updateUser,
+);
 
 router.delete(
   '/:username',

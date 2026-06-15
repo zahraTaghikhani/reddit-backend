@@ -73,6 +73,21 @@ async function deleteAccount(req, res) {
   });
 }
 
+async function getMyJoinedCommunities(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+
+  const userId = req.user.sub;
+
+  const communities = await userService.getJoinedCommunities({
+    userId,
+    page,
+    limit,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, { communities });
+}
+
 module.exports = {
   createUser: asyncHandler(createUser),
   getUserPage: asyncHandler(getUserPage),
@@ -82,4 +97,5 @@ module.exports = {
   deleteUser: asyncHandler(deleteUser),
   changeUserPassword: asyncHandler(changeUserPassword),
   deleteAccount: asyncHandler(deleteAccount),
+  getMyJoinedCommunities: asyncHandler(getMyJoinedCommunities),
 };
