@@ -88,6 +88,22 @@ async function getMyJoinedCommunities(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { communities });
 }
 
+async function getUserJoinedCommunities(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+
+  const user = await userService.getUserByUsername(req.params.username);
+  const userId = user.id;
+
+  const communities = await userService.getJoinedCommunities({
+    userId,
+    page,
+    limit,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, { communities });
+}
+
 module.exports = {
   createUser: asyncHandler(createUser),
   getUserPage: asyncHandler(getUserPage),
@@ -98,4 +114,5 @@ module.exports = {
   changeUserPassword: asyncHandler(changeUserPassword),
   deleteAccount: asyncHandler(deleteAccount),
   getMyJoinedCommunities: asyncHandler(getMyJoinedCommunities),
+  getUserJoinedCommunities: asyncHandler(getUserJoinedCommunities),
 };

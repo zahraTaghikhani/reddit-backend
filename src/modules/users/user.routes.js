@@ -39,6 +39,8 @@ router.get(
 router.delete('/me', authenticate, userControllers.deleteAccount);
 
 // User public resources
+router.get('/:username/communities', userControllers.getUserJoinedCommunities);
+
 router.get('/:username', userControllers.getUserPage);
 
 // Admin actions
