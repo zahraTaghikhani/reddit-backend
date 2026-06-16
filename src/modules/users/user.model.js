@@ -46,7 +46,21 @@ const UserSchema = new mongoose.Schema({
     required: true,
   },
 
+  // Membership
   joinedCommunityCount: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+
+  // Following
+  followingCount: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
+
+  followerCount: {
     type: Number,
     default: 0,
     min: 0,
