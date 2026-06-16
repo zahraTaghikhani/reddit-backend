@@ -13,11 +13,11 @@ const ERROR_CODES = require('../../errors/errorCodes');
 async function followUser({ followerId, followingUsername }) {
   const followingUser = await findActiveUserBy('username', followingUsername);
 
-  // Can't follow yourself
   if (!followingUser) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
   }
 
+  // Can't follow yourself
   if (followerId.toString() === followingUser._id.toString()) {
     throw new AppError(
       ERROR_CODES.CANNOT_FOLLOW_YOURSELF,
@@ -53,6 +53,42 @@ async function followUser({ followerId, followingUsername }) {
   return toSafeUser(followingUser);
 }
 
+async function unfollowUser({ followerId, followingUsername }) {
+  const followingUser = await findActiveUserBy('username', followingUsername);
+
+  if (!followingUser) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  // Not following the user
+  const existingFollow = await Follow.findOne({
+    followerId,
+    followingId: followingUser._id,
+  });
+
+  if (!existingFollow) {
+    throw new AppError(
+      ERROR_CODES.USER_NOT_FOLLOWED,
+      'You are not following this user',
+    );
+  }
+
+  await Follow.deleteOne({
+    followerId,
+    followingId: followingUser._id,
+  });
+
+  await User.updateOne(
+    { _id: followingUser._id },
+    { $inc: { followerCount: -1 } },
+  );
+
+  await User.updateOne({ _id: followerId }, { $inc: { followingCount: -1 } });
+
+  return toSafeUser(followingUser);
+}
+
 module.exports = {
   followUser,
+  unfollowUser,
 };

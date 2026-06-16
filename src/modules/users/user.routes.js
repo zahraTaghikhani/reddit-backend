@@ -21,6 +21,7 @@ router.post(
 );
 
 router.post('/:username/follow', authenticate, followController.followUser);
+router.delete('/:username/follow', authenticate, followController.unfollowUser);
 
 // Current user
 router.get('/me', authenticate, userControllers.getMe);
