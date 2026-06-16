@@ -47,6 +47,8 @@ router.get('/:username/communities', userControllers.getUserJoinedCommunities);
 
 router.get('/:username', userControllers.getUserPage);
 
+router.get('/:username/followers', followController.getUserFollowers);
+
 // Admin actions
 router.patch(
   '/:username/change-password',

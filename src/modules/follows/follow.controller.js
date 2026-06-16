@@ -33,7 +33,25 @@ async function unfollowUser(req, res) {
   });
 }
 
+async function getUserFollowers(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+
+  const username = req.params.username;
+
+  const followers = await followService.getUserFollowers({
+    username,
+    page,
+    limit,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    followers,
+  });
+}
+
 module.exports = {
   followUser: asyncHandler(followUser),
   unfollowUser: asyncHandler(unfollowUser),
+  getUserFollowers: asyncHandler(getUserFollowers),
 };
