@@ -108,8 +108,29 @@ async function getUserFollowers({ username, page = 1, limit = 10 }) {
   return followers.map((f) => toSafeUser(f.followerId));
 }
 
+async function getUserFollowings({ username, page = 1, limit = 10 }) {
+  const user = await findActiveUserBy('username', username);
+
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  const skip = (page - 1) * limit;
+
+  const followings = await Follow.find({
+    followerId: user._id,
+  })
+    .populate('followingId')
+    .sort({ followedAt: -1 })
+    .skip(skip)
+    .limit(limit);
+
+  return followings.map((f) => toSafeUser(f.followingId));
+}
+
 module.exports = {
   followUser,
   unfollowUser,
   getUserFollowers,
+  getUserFollowings,
 };

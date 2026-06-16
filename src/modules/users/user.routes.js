@@ -48,6 +48,7 @@ router.get('/:username/communities', userControllers.getUserJoinedCommunities);
 router.get('/:username', userControllers.getUserPage);
 
 router.get('/:username/followers', followController.getUserFollowers);
+router.get('/:username/followings', followController.getUserFollowings);
 
 // Admin actions
 router.patch(

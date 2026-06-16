@@ -50,8 +50,26 @@ async function getUserFollowers(req, res) {
   });
 }
 
+async function getUserFollowings(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+
+  const username = req.params.username;
+
+  const followings = await followService.getUserFollowings({
+    username,
+    page,
+    limit,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    followings,
+  });
+}
+
 module.exports = {
   followUser: asyncHandler(followUser),
   unfollowUser: asyncHandler(unfollowUser),
   getUserFollowers: asyncHandler(getUserFollowers),
+  getUserFollowings: asyncHandler(getUserFollowings),
 };
