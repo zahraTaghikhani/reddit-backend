@@ -1,5 +1,6 @@
 const express = require('express');
 const userControllers = require('./user.controller');
+const followController = require('../follows/follow.controller');
 
 const router = express.Router();
 
@@ -18,6 +19,8 @@ router.post(
   validate(userSchemas.createUserSchema),
   userControllers.createUser,
 );
+
+router.post('/:username/follow', authenticate, followController.followUser);
 
 // Current user
 router.get('/me', authenticate, userControllers.getMe);
