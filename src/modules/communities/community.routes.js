@@ -22,7 +22,7 @@ router.post(
 
 router.post('/:name/join', authenticate, communityController.joinCommunity);
 
-router.post('/:name/leave', authenticate, communityController.leaveCommunity);
+router.delete('/:name/join', authenticate, communityController.leaveCommunity);
 
 router.get('/:name', communityController.getCommunityPage);
 
@@ -45,7 +45,5 @@ router.delete(
   authorizeResourceAccess(Community, 'createdBy', 'name', 'nameKey'),
   communityController.deleteCommunity,
 );
-
-router.post('/:name/leave', authenticate, communityController.leaveCommunity);
 
 module.exports = router;
