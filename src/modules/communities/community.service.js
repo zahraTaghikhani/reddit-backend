@@ -215,7 +215,7 @@ async function getCommunityMembers({ communityName, page = 1, limit = 10 }) {
 
   const members = await CommunityMembership.find({ communityId: community._id })
     .populate('userId')
-    .sort({ createdAt: -1 })
+    .sort({ joinedAt: -1 })
     .skip(skip)
     .limit(limit);
 
