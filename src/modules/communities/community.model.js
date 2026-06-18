@@ -48,16 +48,15 @@ const communitySchema = new mongoose.Schema(
       min: 0,
     },
 
-    // Visibility / Moderation
-    visibility: {
+    status: {
       type: String,
-      enum: ['public', 'deleted'],
-      default: 'public',
+      enum: ['active', 'archived'],
+      default: 'active',
       index: true,
     },
 
     // Activity
-    deletedAt: {
+    archivedAt: {
       type: Date,
       default: null,
     },
