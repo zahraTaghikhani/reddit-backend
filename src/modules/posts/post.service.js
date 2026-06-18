@@ -5,11 +5,13 @@ const Community = require('../communities/community.model');
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
 
+const { findActiveCommunityById } = require('../communities/community.query');
+
 const { generatePostSlug } = require('../../utils/slug.util');
 const toPostResponse = require('./post.mapper');
 
 async function createPost({ authorId, title, body, communityId }) {
-  const communityExists = await Community.findById(communityId);
+  const communityExists = await findActiveCommunityById(communityId);
 
   if (!communityExists) {
     throw new AppError(
