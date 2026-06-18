@@ -39,8 +39,8 @@ async function updateCommunity(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { community });
 }
 
-async function deleteCommunity(req, res) {
-  await communityService.deleteCommunity(req.resource);
+async function archiveCommunity(req, res) {
+  await communityService.archiveCommunity(req.resource);
 
   return sendSuccess(res, HTTP_STATUS.OK, {
     message: 'Community deleted successfully',
@@ -100,7 +100,7 @@ module.exports = {
   getCommunityPage: asyncHandler(getCommunityPage),
   getCommunitiesFeed: asyncHandler(getCommunitiesFeed),
   updateCommunity: asyncHandler(updateCommunity),
-  deleteCommunity: asyncHandler(deleteCommunity),
+  archiveCommunity: asyncHandler(archiveCommunity),
   joinCommunity: asyncHandler(joinCommunity),
   leaveCommunity: asyncHandler(leaveCommunity),
   getCommunityMembers: asyncHandler(getCommunityMembers),

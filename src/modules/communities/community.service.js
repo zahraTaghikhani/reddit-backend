@@ -104,7 +104,7 @@ async function updateCommunity(community, { description, banner }) {
   }
 }
 
-async function deleteCommunity(community) {
+async function archiveCommunity(community) {
   if (community.status === 'archived') {
     throw new AppError(
       ERROR_CODES.COMMUNITY_INACTIVE,
@@ -225,7 +225,7 @@ module.exports = {
   getCommunityByName,
   getCommunitiesFeed,
   updateCommunity,
-  deleteCommunity,
+  archiveCommunity,
   joinCommunity,
   leaveCommunity,
   getCommunityMembers,

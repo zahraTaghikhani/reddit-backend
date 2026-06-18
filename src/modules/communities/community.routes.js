@@ -43,7 +43,7 @@ router.delete(
   '/:name',
   authenticate,
   authorizeResourceAccess(Community, 'createdBy', 'name', 'nameKey'),
-  communityController.deleteCommunity,
+  communityController.archiveCommunity,
 );
 
 module.exports = router;
