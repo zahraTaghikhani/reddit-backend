@@ -5,15 +5,17 @@ const User = require('../users/user.model');
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
 
+const {
+  findActiveCommunityByName,
+  findCommunityByName,
+  normalizeName,
+} = require('./community.query');
+
 const toCommunityResponse = require('./community.mapper');
 const { toSafeUser } = require('../users/user.mapper');
 
 async function createCommunity({ createdBy, name, description, banner }) {
-  const nameKey = name.trim().toLowerCase();
-
-  const existingCommunity = await Community.findOne({
-    nameKey,
-  });
+  const existingCommunity = await findCommunityByName(name);
 
   if (existingCommunity) {
     throw new AppError(
@@ -21,6 +23,8 @@ async function createCommunity({ createdBy, name, description, banner }) {
       'Community already exists',
     );
   }
+
+  const nameKey = normalizeName(name);
 
   const community = await Community.create({
     name,
@@ -34,9 +38,7 @@ async function createCommunity({ createdBy, name, description, banner }) {
 }
 
 async function getCommunityByName(name) {
-  const nameKey = name.trim().toLowerCase();
-
-  const community = await Community.findOne({ nameKey, visibility: 'public' });
+  const community = await findCommunityByName(name);
 
   if (!community) {
     throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
@@ -65,7 +67,7 @@ async function getCommunitiesFeed({ feedType }) {
       throw new AppError(ERROR_CODES.INVALID_FEED_TYPE, 'Invalid feed type');
   }
 
-  const communities = await Community.find({ visibility: 'public' }).sort(
+  const communities = await Community.find({ status: 'active' }).sort(
     sortQuery,
   );
 
@@ -73,6 +75,13 @@ async function getCommunitiesFeed({ feedType }) {
 }
 
 async function updateCommunity(community, { description, banner }) {
+  if (community.status === 'archived') {
+    throw new AppError(
+      ERROR_CODES.COMMUNITY_INACTIVE,
+      'Community is not available',
+    );
+  }
+
   let hasChanges = false;
 
   if (description !== undefined && description !== community.description) {
@@ -96,22 +105,21 @@ async function updateCommunity(community, { description, banner }) {
 }
 
 async function deleteCommunity(community) {
-  if (community.deletedAt) {
+  if (community.status === 'archived') {
     throw new AppError(
-      ERROR_CODES.COMMUNITY_ALREADY_DELETED,
-      'Community is already deleted',
+      ERROR_CODES.COMMUNITY_INACTIVE,
+      'Community is not available',
     );
   }
 
-  community.visibility = 'deleted';
-  community.deletedAt = new Date();
+  community.status = 'archived';
+  community.archivedAt = new Date();
 
   await community.save();
 }
 
 async function joinCommunity({ userId, communityName }) {
-  const nameKey = communityName.trim().toLowerCase();
-  const community = await Community.findOne({ nameKey, visibility: 'public' });
+  const community = await findActiveCommunityByName(communityName);
   if (!community) {
     throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
   }
@@ -151,12 +159,7 @@ async function joinCommunity({ userId, communityName }) {
 }
 
 async function leaveCommunity({ userId, communityName }) {
-  const nameKey = communityName.trim().toLowerCase();
-
-  const community = await Community.findOne({
-    nameKey,
-    visibility: 'public',
-  });
+  const community = await findCommunityByName(communityName);
 
   if (!community) {
     throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
@@ -196,12 +199,7 @@ async function leaveCommunity({ userId, communityName }) {
 }
 
 async function getCommunityMembers({ communityName, page = 1, limit = 10 }) {
-  const nameKey = communityName.trim().toLowerCase();
-
-  const community = await Community.findOne({
-    nameKey,
-    visibility: 'public',
-  });
+  const community = await findCommunityByName(communityName);
 
   if (!community) {
     throw new AppError(
