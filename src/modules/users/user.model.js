@@ -73,7 +73,13 @@ const UserSchema = new mongoose.Schema({
     immutable: true,
   },
 
-  deletedAt: {
+  status: {
+    type: String,
+    enum: ['active', 'inactive'],
+    default: 'active',
+  },
+
+  deactivatedAt: {
     type: Date,
     default: null,
   },
