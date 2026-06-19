@@ -47,7 +47,9 @@ async function getCommunityByName(name) {
   return toCommunityResponse(community);
 }
 
-async function getCommunitiesFeed({ feedType }) {
+async function getCommunitiesFeed({ feedType, page = 1, limit = 10 }) {
+  const skip = (page - 1) * limit;
+
   let sortQuery;
 
   switch (feedType) {
@@ -67,9 +69,10 @@ async function getCommunitiesFeed({ feedType }) {
       throw new AppError(ERROR_CODES.INVALID_FEED_TYPE, 'Invalid feed type');
   }
 
-  const communities = await Community.find({ status: 'active' }).sort(
-    sortQuery,
-  );
+  const communities = await Community.find({ status: 'active' })
+    .sort(sortQuery)
+    .skip(skip)
+    .limit(limit);
 
   return communities.map(toCommunityResponse);
 }

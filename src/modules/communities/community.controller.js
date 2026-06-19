@@ -21,10 +21,15 @@ async function createCommunity(req, res) {
 }
 
 async function getCommunitiesFeed(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+
   const feedType = req.query.feed || 'new';
 
   const communities = await communityService.getCommunitiesFeed({
     feedType,
+    page,
+    limit,
   });
 
   return sendSuccess(res, HTTP_STATUS.OK, { communities });
