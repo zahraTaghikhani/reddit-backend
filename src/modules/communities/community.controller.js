@@ -48,10 +48,19 @@ async function archiveCommunity(req, res) {
 }
 
 async function getCommunityPage(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+
   const communityName = req.params.name;
 
   const community = await communityService.getCommunityByName(communityName);
-  const posts = await postService.getPostsByCommunityId(community.id);
+
+  const communityId = community.id;
+  const posts = await postService.getPostsByCommunityId({
+    communityId,
+    page,
+    limit,
+  });
 
   return sendSuccess(res, HTTP_STATUS.OK, { community, posts });
 }

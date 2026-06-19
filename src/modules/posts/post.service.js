@@ -132,11 +132,16 @@ async function getPostsByAuthorId(authorId, page = 1, limit = 10) {
   return posts.map(toPostResponse);
 }
 
-async function getPostsByCommunityId(communityId) {
+async function getPostsByCommunityId({ communityId, page = 1, limit = 10 }) {
+  const skip = (page - 1) * limit;
+
   const posts = await Post.find({
     communityId,
     visibility: 'public',
-  });
+  })
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit);
 
   return posts.map(toPostResponse);
 }
