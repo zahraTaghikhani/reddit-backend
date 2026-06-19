@@ -62,8 +62,8 @@ async function updateUser({ username, updates = {} }) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
   }
 
-  if (user.deletedAt) {
-    throw new AppError(ERROR_CODES.USER_DELETED, 'User is deleted');
+  if (user.status === 'inactive') {
+    throw new AppError(ERROR_CODES.USER_INACTIVE, 'User is inactive');
   }
 
   let hasChanges = false;
@@ -87,12 +87,11 @@ async function updateUser({ username, updates = {} }) {
 }
 
 async function updateProfile(userId, updates = {}) {
-  const user = await User.findById(userId);
+  const user = await findActiveUserBy('_id', userId);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
   }
-
   let hasChanges = false;
   const allowedFields = ['displayName', 'bio', 'avatarUrl'];
 
@@ -129,11 +128,12 @@ async function deleteUser(username) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
   }
 
-  if (user.deletedAt) {
-    throw new AppError(ERROR_CODES.USER_DELETED, 'User is deleted');
+  if (user.status === 'inactive') {
+    throw new AppError(ERROR_CODES.USER_INACTIVE, 'User is inactive');
   }
 
-  user.deletedAt = new Date();
+  user.deactivatedAt = new Date();
+  user.status = 'inactive';
 
   await user.save();
 
@@ -147,8 +147,8 @@ async function changeUserPassword({ username, newPassword }) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
   }
 
-  if (user.deletedAt) {
-    throw new AppError(ERROR_CODES.USER_DELETED, 'User is deleted');
+  if (user.status === 'inactive') {
+    throw new AppError(ERROR_CODES.USER_INACTIVE, 'User is inactive');
   }
 
   user.passwordHash = await bcryptUtil.hashData(newPassword);
@@ -168,7 +168,9 @@ async function deleteAccount(userId) {
 
   await Session.deleteMany({ userId });
 
-  user.deletedAt = new Date();
+  user.deactivatedAt = new Date();
+  user.status = 'inactive';
+
   await user.save();
 
   return true;

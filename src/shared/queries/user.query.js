@@ -5,7 +5,7 @@ const User = require('../../modules/users/user.model');
 async function findActiveUserBy(field, value) {
   return User.findOne({
     [field]: value,
-    deletedAt: null,
+    status: 'active',
   });
 }
 

@@ -88,8 +88,8 @@ const authMiddleware = async (req, res, next) => {
       return next(new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found'));
     }
 
-    if (user.deletedAt) {
-      logger.warn('Authenticated user is deleted', {
+    if (user.status === 'inactive') {
+      logger.warn('Authenticated user is inactive', {
         userId,
         sessionId,
       });
