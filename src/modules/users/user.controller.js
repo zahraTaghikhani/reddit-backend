@@ -79,7 +79,7 @@ async function getMyJoinedCommunities(req, res) {
 
   const userId = req.user.sub;
 
-  const communities = await userService.getJoinedCommunities({
+  const communities = await userService.getMyJoinedCommunities({
     userId,
     page,
     limit,
@@ -95,7 +95,7 @@ async function getUserJoinedCommunities(req, res) {
   const user = await userService.getUserByUsername(req.params.username);
   const userId = user.id;
 
-  const communities = await userService.getJoinedCommunities({
+  const communities = await userService.getUserJoinedCommunities({
     userId,
     page,
     limit,

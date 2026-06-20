@@ -7,7 +7,11 @@ const CommunityMembership = require('../communities/communityMembership.model');
 const bcryptUtil = require('../../shared/security/bcrypt.util');
 const { toSafeUser } = require('./user.mapper');
 const toCommunityResponse = require('../communities/community.mapper');
-const { findActiveUserById, findUserByUsername } = require('./user.query');
+const {
+  findActiveUserById,
+  findUserByUsername,
+  findUserById,
+} = require('./user.query');
 
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
@@ -187,21 +191,22 @@ async function deleteAccount(userId) {
   return true;
 }
 
-async function getJoinedCommunities({ userId, page = 1, limit = 10 }) {
+async function getUserJoinedCommunities({ userId, page = 1, limit = 10 }) {
+  const user = await findUserById(userId);
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  return fetchJoinedCommunities(userId, page, limit);
+}
+
+async function getMyJoinedCommunities({ userId, page = 1, limit = 10 }) {
   const user = await findActiveUserById(userId);
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
   }
 
-  const skip = (page - 1) * limit;
-
-  const communities = await CommunityMembership.find({ userId })
-    .populate('communityId')
-    .sort({ joinedAt: -1 })
-    .skip(skip)
-    .limit(limit);
-
-  return communities.map((c) => toCommunityResponse(c.communityId));
+  return fetchJoinedCommunities(userId, page, limit);
 }
 
 module.exports = {
@@ -213,5 +218,6 @@ module.exports = {
   deleteUser,
   changeUserPassword,
   deleteAccount,
-  getJoinedCommunities,
+  getUserJoinedCommunities,
+  getMyJoinedCommunities,
 };
