@@ -12,6 +12,20 @@ const { findActiveUserById, findUserByUsername } = require('./user.query');
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
 
+// Helpers
+async function fetchJoinedCommunities(userId, page, limit) {
+  const skip = (page - 1) * limit;
+
+  const communities = await CommunityMembership.find({ userId })
+    .populate('communityId')
+    .sort({ joinedAt: -1 })
+    .skip(skip)
+    .limit(limit);
+
+  return communities.map((c) => toCommunityResponse(c.communityId));
+}
+
+// Services
 async function createUser({
   username,
   password,
