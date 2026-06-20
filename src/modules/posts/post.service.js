@@ -11,6 +11,11 @@ const { generatePostSlug } = require('../../utils/slug.util');
 const toPostResponse = require('./post.mapper');
 
 async function createPost({ authorId, title, body, communityId }) {
+  const author = await findActiveUserById(authorId);
+  if (!author) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
   const communityExists = await findActiveCommunityById(communityId);
 
   if (!communityExists) {

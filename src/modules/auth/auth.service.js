@@ -174,6 +174,10 @@ const refreshSession = async (refreshToken) => {
 
   const user = await findActiveUserById(session.userId);
 
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
   const accessToken = jwtUtil.generateAccessToken({
     sub: session.userId,
     role: user.role,
@@ -194,6 +198,11 @@ async function logout(refreshToken) {
 }
 
 async function logoutAll(userId) {
+  const user = await findActiveUserById(userId);
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
   await Session.deleteMany({ userId });
 
   return { success: true };
@@ -201,7 +210,6 @@ async function logoutAll(userId) {
 
 async function changePassword({ userId, currentPassword, newPassword }) {
   const user = await findActiveUserById(userId);
-
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User does not exist');
   }

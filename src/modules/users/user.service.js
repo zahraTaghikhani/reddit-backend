@@ -174,6 +174,11 @@ async function deleteAccount(userId) {
 }
 
 async function getJoinedCommunities({ userId, page = 1, limit = 10 }) {
+  const user = await findActiveUserById(userId);
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
   const skip = (page - 1) * limit;
 
   const communities = await CommunityMembership.find({ userId })

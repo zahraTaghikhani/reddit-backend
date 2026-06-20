@@ -8,8 +8,12 @@ const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
 
 async function followUser({ followerId, followingUsername }) {
-  const followingUser = await findActiveUserByUsername(followingUsername);
+  const follower = await findActiveUserById(followerId);
+  if (!follower) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
 
+  const followingUser = await findActiveUserByUsername(followingUsername);
   if (!followingUser) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
   }
@@ -51,8 +55,12 @@ async function followUser({ followerId, followingUsername }) {
 }
 
 async function unfollowUser({ followerId, followingUsername }) {
-  const followingUser = await findActiveUserByUsername(followingUsername);
+  const follower = await findActiveUserById(followerId);
+  if (!follower) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
 
+  const followingUser = await findActiveUserByUsername(followingUsername);
   if (!followingUser) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
   }

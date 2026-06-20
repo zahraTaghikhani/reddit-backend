@@ -11,12 +11,18 @@ const {
   normalizeName,
 } = require('./community.query');
 
+const { findActiveUserById } = require('../users/user.query');
+
 const toCommunityResponse = require('./community.mapper');
 const { toSafeUser } = require('../users/user.mapper');
 
 async function createCommunity({ createdBy, name, description, banner }) {
-  const existingCommunity = await findCommunityByName(name);
+  const user = await findActiveUserById(createdBy);
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
 
+  const existingCommunity = await findCommunityByName(name);
   if (existingCommunity) {
     throw new AppError(
       ERROR_CODES.COMMUNITY_ALREADY_EXISTS,
@@ -122,6 +128,11 @@ async function archiveCommunity(community) {
 }
 
 async function joinCommunity({ userId, communityName }) {
+  const user = await findActiveUserById(userId);
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
   const community = await findActiveCommunityByName(communityName);
   if (!community) {
     throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
@@ -162,6 +173,11 @@ async function joinCommunity({ userId, communityName }) {
 }
 
 async function leaveCommunity({ userId, communityName }) {
+  const user = await findActiveUserById(userId);
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
   const community = await findCommunityByName(communityName);
 
   if (!community) {
