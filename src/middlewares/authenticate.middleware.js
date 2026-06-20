@@ -88,15 +88,6 @@ const authMiddleware = async (req, res, next) => {
       return next(new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found'));
     }
 
-    if (user.status === 'inactive') {
-      logger.warn('Authenticated user is inactive', {
-        userId,
-        sessionId,
-      });
-
-      return next(new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found'));
-    }
-
     req.user = {
       sub: String(user._id),
       role: user.role,
