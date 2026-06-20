@@ -7,7 +7,7 @@ const CommunityMembership = require('../communities/communityMembership.model');
 const bcryptUtil = require('../../shared/security/bcrypt.util');
 const { toSafeUser } = require('./user.mapper');
 const toCommunityResponse = require('../communities/community.mapper');
-const { findActiveUserBy, findAnyUserBy } = require('./user.query');
+const { findActiveUserById, findUserByUsername } = require('./user.query');
 
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
@@ -20,7 +20,7 @@ async function createUser({
   bio,
   avatarUrl,
 }) {
-  const existingUser = await findAnyUserBy('username', username);
+  const existingUser = await findUserByUsername(username);
   if (existingUser) {
     throw new AppError(
       ERROR_CODES.USER_ALREADY_EXISTS,
@@ -43,7 +43,7 @@ async function createUser({
 }
 
 async function getUserByUsername(username) {
-  const user = await findAnyUserBy('username', username);
+  const user = await findUserByUsername(username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
@@ -53,7 +53,7 @@ async function getUserByUsername(username) {
 }
 
 async function updateUser({ username, updates = {} }) {
-  const user = await findAnyUserBy('username', username);
+  const user = await findUserByUsername(username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
@@ -84,7 +84,7 @@ async function updateUser({ username, updates = {} }) {
 }
 
 async function updateProfile(userId, updates = {}) {
-  const user = await findActiveUserBy('_id', userId);
+  const user = await findActiveUserById(userId);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
@@ -109,7 +109,7 @@ async function updateProfile(userId, updates = {}) {
 }
 
 async function getUserById(userId) {
-  const user = await findActiveUserBy('_id', userId);
+  const user = await findActiveUserById(userId);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
@@ -119,7 +119,7 @@ async function getUserById(userId) {
 }
 
 async function deleteUser(username) {
-  const user = await findAnyUserBy('username', username);
+  const user = await findUserByUsername(username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
@@ -138,7 +138,7 @@ async function deleteUser(username) {
 }
 
 async function changeUserPassword({ username, newPassword }) {
-  const user = await findAnyUserBy('username', username);
+  const user = await findUserByUsername(username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
@@ -157,7 +157,7 @@ async function changeUserPassword({ username, newPassword }) {
 }
 
 async function deleteAccount(userId) {
-  const user = await findActiveUserBy('_id', userId);
+  const user = await findActiveUserById(userId);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');

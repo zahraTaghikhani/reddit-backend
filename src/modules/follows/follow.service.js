@@ -2,13 +2,13 @@ const Follow = require('./follow.model');
 const User = require('../users/user.model');
 
 const { toSafeUser } = require('../users/user.mapper');
-const { findActiveUserBy, findAnyUserBy } = require('../users/user.query');
+const { findActiveUserByUsername } = require('../users/user.query');
 
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
 
 async function followUser({ followerId, followingUsername }) {
-  const followingUser = await findActiveUserBy('username', followingUsername);
+  const followingUser = await findActiveUserByUsername(followingUsername);
 
   if (!followingUser) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
@@ -51,7 +51,7 @@ async function followUser({ followerId, followingUsername }) {
 }
 
 async function unfollowUser({ followerId, followingUsername }) {
-  const followingUser = await findActiveUserBy('username', followingUsername);
+  const followingUser = await findActiveUserByUsername(followingUsername);
 
   if (!followingUser) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
@@ -86,7 +86,7 @@ async function unfollowUser({ followerId, followingUsername }) {
 }
 
 async function getUserFollowers({ username, page = 1, limit = 10 }) {
-  const user = await findActiveUserBy('username', username);
+  const user = await findActiveUserByUsername(username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
@@ -106,7 +106,7 @@ async function getUserFollowers({ username, page = 1, limit = 10 }) {
 }
 
 async function getUserFollowings({ username, page = 1, limit = 10 }) {
-  const user = await findActiveUserBy('username', username);
+  const user = await findActiveUserByUsername(username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');

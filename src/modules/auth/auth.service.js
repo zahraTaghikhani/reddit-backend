@@ -11,12 +11,16 @@ const bcryptUtil = require('../../shared/security/bcrypt.util');
 const jwtUtil = require('../../shared/security/jwt.util');
 const cryptoUtil = require('../../shared/security/crypto.util');
 
-const { findActiveUserBy, findAnyUserBy } = require('../users/user.query');
+const {
+  findActiveUserById,
+  findActiveUserByUsername,
+  findUserByUsername,
+} = require('../users/user.query');
 
 const { toSafeUser } = require('../users/user.mapper');
 
 async function register({ username, password, displayName, bio, avatarUrl }) {
-  const existingUser = await findAnyUserBy('username', username);
+  const existingUser = await findUserByUsername(username);
   if (existingUser) {
     throw new AppError(
       ERROR_CODES.USER_ALREADY_EXISTS,
@@ -61,7 +65,7 @@ async function register({ username, password, displayName, bio, avatarUrl }) {
 }
 
 async function login({ username, password }) {
-  const user = await findActiveUserBy('username', username);
+  const user = await findActiveUserByUsername(username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.INVALID_CREDENTIALS, 'Invalid credentials');
@@ -168,7 +172,7 @@ const refreshSession = async (refreshToken) => {
     );
   }
 
-  const user = await findActiveUserBy('_id', session.userId);
+  const user = await findActiveUserById(session.userId);
 
   const accessToken = jwtUtil.generateAccessToken({
     sub: session.userId,
@@ -196,7 +200,7 @@ async function logoutAll(userId) {
 }
 
 async function changePassword({ userId, currentPassword, newPassword }) {
-  const user = await User.findById(userId);
+  const user = await findActiveUserById(userId);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User does not exist');

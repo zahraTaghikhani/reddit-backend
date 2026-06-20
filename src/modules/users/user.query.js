@@ -1,23 +1,32 @@
 const User = require('./user.model');
 
-// Active users only (default system behavior)
-
-async function findActiveUserBy(field, value) {
+// Active users only
+async function findActiveUserById(id) {
   return User.findOne({
-    [field]: value,
+    _id: id,
     status: 'active',
   });
 }
 
-// Includes deleted users (admin / audit / internal tools)
-
-async function findAnyUserBy(field, value) {
+async function findActiveUserByUsername(username) {
   return User.findOne({
-    [field]: value,
+    username,
+    status: 'active',
   });
 }
 
+// Includes deleted users
+async function findUserById(id) {
+  return User.findById(id);
+}
+
+async function findUserByUsername(username) {
+  return User.findOne({ username });
+}
+
 module.exports = {
-  findActiveUserBy,
-  findAnyUserBy,
+  findActiveUserById,
+  findActiveUserByUsername,
+  findUserById,
+  findUserByUsername,
 };

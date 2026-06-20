@@ -5,7 +5,7 @@ const ERROR_CODES = require('../errors/errorCodes');
 
 const jwtUtil = require('../shared/security/jwt.util');
 const logger = require('../utils/logger');
-const { findAnyUserBy } = require('../modules/users/user.query');
+const { findUserById } = require('../modules/users/user.query');
 
 const Session = require('../modules/auth/session.model');
 
@@ -77,7 +77,7 @@ const authMiddleware = async (req, res, next) => {
       return next(new AppError(ERROR_CODES.SESSION_EXPIRED, 'Session expired'));
     }
 
-    const user = await findAnyUserBy('_id', userId);
+    const user = await findUserById(userId);
 
     if (!user) {
       logger.warn('Authenticated user not found', {
