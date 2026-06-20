@@ -5,7 +5,7 @@ const ERROR_CODES = require('../errors/errorCodes');
 
 const jwtUtil = require('../shared/security/jwt.util');
 const logger = require('../utils/logger');
-const { findAnyUserBy } = require('../shared/queries/user.query');
+const { findAnyUserBy } = require('../modules/users/user.query');
 
 const Session = require('../modules/auth/session.model');
 

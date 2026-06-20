@@ -7,10 +7,7 @@ const CommunityMembership = require('../communities/communityMembership.model');
 const bcryptUtil = require('../../shared/security/bcrypt.util');
 const { toSafeUser } = require('./user.mapper');
 const toCommunityResponse = require('../communities/community.mapper');
-const {
-  findActiveUserBy,
-  findAnyUserBy,
-} = require('../../shared/queries/user.query');
+const { findActiveUserBy, findAnyUserBy } = require('./user.query');
 
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');

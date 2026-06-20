@@ -1,4 +1,4 @@
-const User = require('../../modules/users/user.model');
+const User = require('./user.model');
 
 // Active users only (default system behavior)
 

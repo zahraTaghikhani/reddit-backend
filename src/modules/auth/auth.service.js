@@ -11,10 +11,7 @@ const bcryptUtil = require('../../shared/security/bcrypt.util');
 const jwtUtil = require('../../shared/security/jwt.util');
 const cryptoUtil = require('../../shared/security/crypto.util');
 
-const {
-  findActiveUserBy,
-  findAnyUserBy,
-} = require('../../shared/queries/user.query');
+const { findActiveUserBy, findAnyUserBy } = require('../users/user.query');
 
 const { toSafeUser } = require('../users/user.mapper');
 

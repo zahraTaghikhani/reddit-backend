@@ -2,10 +2,7 @@ const Follow = require('./follow.model');
 const User = require('../users/user.model');
 
 const { toSafeUser } = require('../users/user.mapper');
-const {
-  findActiveUserBy,
-  findAnyUserBy,
-} = require('../../shared/queries/user.query');
+const { findActiveUserBy, findAnyUserBy } = require('../users/user.query');
 
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
