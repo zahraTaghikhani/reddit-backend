@@ -52,7 +52,7 @@ async function createPost({ authorId, title, body, communityId }) {
 }
 
 async function getPostById(id) {
-  const post = await findPost({ _id: id, status: 'active' });
+  const post = await findPost({ _id: id });
 
   if (!post) {
     throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
