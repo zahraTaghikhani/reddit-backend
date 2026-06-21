@@ -98,10 +98,10 @@ async function updatePost(post, { title, body }) {
 }
 
 async function deletePostByAuthor(post) {
-  if (post.status === 'deleted' || post.status === 'removed') {
+  if (post.status !== 'active') {
     throw new AppError(
-      ERROR_CODES.POST_ALREADY_DELETED,
-      'Post is already deleted',
+      ERROR_CODES.POST_NOT_MODIFIABLE,
+      'Post cannot be modified',
     );
   }
 
