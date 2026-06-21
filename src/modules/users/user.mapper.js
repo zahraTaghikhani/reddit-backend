@@ -1,4 +1,16 @@
-function toSafeUser(user) {
+function toSafeUser(user, { masked = false } = {}) {
+  if (masked) {
+    return {
+      id: null,
+      username: '[hidden]',
+      displayName: '[hidden]',
+      role: null,
+      createdAt: null,
+      bio: null,
+      avatarUrl: null,
+    };
+  }
+
   return {
     id: user._id,
     username: user.deactivatedAt ? '[deleted]' : user.username,
