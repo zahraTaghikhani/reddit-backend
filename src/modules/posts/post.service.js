@@ -5,6 +5,7 @@ const Community = require('../communities/community.model');
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
 
+const { findPost, findPosts } = require('./post.query');
 const { findActiveCommunityById } = require('../communities/community.query');
 
 const { generatePostSlug } = require('../../utils/slug.util');
@@ -47,10 +48,7 @@ async function createPost({ authorId, title, body, communityId }) {
 }
 
 async function getPostById(id) {
-  const post = await Post.findOne({
-    _id: id,
-    status: 'active',
-  });
+  const post = await findPost({ _id: id, status: 'active' });
 
   if (!post) {
     throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
@@ -60,14 +58,7 @@ async function getPostById(id) {
 }
 
 async function getNewFeed(page = 1, limit = 20) {
-  const skip = (page - 1) * limit;
-
-  const posts = await Post.find({
-    status: 'active',
-  })
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(limit);
+  const posts = await findPosts({ status: 'active' }, { page, limit });
 
   return posts.map(toPostResponse);
 }
@@ -127,26 +118,19 @@ async function deletePost(post) {
 }
 
 async function getPostsByAuthorId(authorId, page = 1, limit = 10) {
-  const skip = (page - 1) * limit;
-
-  const posts = await Post.find({ authorId, status: 'active' })
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(limit);
+  const posts = await findPosts(
+    { authorId, status: 'active' },
+    { page, limit },
+  );
 
   return posts.map(toPostResponse);
 }
 
 async function getPostsByCommunityId({ communityId, page = 1, limit = 10 }) {
-  const skip = (page - 1) * limit;
-
-  const posts = await Post.find({
-    communityId,
-    status: 'active',
-  })
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(limit);
+  const posts = await findPosts(
+    { communityId, status: 'active' },
+    { page, limit },
+  );
 
   return posts.map(toPostResponse);
 }
