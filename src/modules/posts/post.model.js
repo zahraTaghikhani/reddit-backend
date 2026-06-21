@@ -46,11 +46,11 @@ const PostSchema = new mongoose.Schema(
       default: 'text',
     },
 
-    // Visibility / Moderation
-    visibility: {
+    // Status
+    status: {
       type: String,
-      enum: ['public', 'deleted'],
-      default: 'public',
+      enum: ['active', 'deleted', 'removed'],
+      default: 'active',
       index: true,
     },
 
@@ -80,7 +80,7 @@ const PostSchema = new mongoose.Schema(
     },
 
     // Activity
-    deletedAt: {
+    statusChangedAt: {
       type: Date,
       default: null,
     },
