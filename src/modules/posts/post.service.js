@@ -49,7 +49,7 @@ async function createPost({ authorId, title, body, communityId }) {
 async function getPostById(id) {
   const post = await Post.findOne({
     _id: id,
-    visibility: 'public',
+    status: 'active',
   });
 
   if (!post) {
@@ -63,7 +63,7 @@ async function getNewFeed(page = 1, limit = 20) {
   const skip = (page - 1) * limit;
 
   const posts = await Post.find({
-    visibility: 'public',
+    status: 'active',
   })
     .sort({ createdAt: -1 })
     .skip(skip)
@@ -103,15 +103,15 @@ async function updatePost(post, { title, body }) {
 }
 
 async function deletePost(post) {
-  if (post.deletedAt) {
+  if (post.status === 'deleted' || post.status === 'removed') {
     throw new AppError(
       ERROR_CODES.POST_ALREADY_DELETED,
       'Post is already deleted',
     );
   }
 
-  post.visibility = 'deleted';
-  post.deletedAt = new Date();
+  post.status = 'deleted';
+  post.statusChangedAt = new Date();
   post.lastActivityAt = new Date();
 
   await post.save();
@@ -129,7 +129,7 @@ async function deletePost(post) {
 async function getPostsByAuthorId(authorId, page = 1, limit = 10) {
   const skip = (page - 1) * limit;
 
-  const posts = await Post.find({ authorId, visibility: 'public' })
+  const posts = await Post.find({ authorId, status: 'active' })
     .sort({ createdAt: -1 })
     .skip(skip)
     .limit(limit);
@@ -142,7 +142,7 @@ async function getPostsByCommunityId({ communityId, page = 1, limit = 10 }) {
 
   const posts = await Post.find({
     communityId,
-    visibility: 'public',
+    status: 'active',
   })
     .sort({ createdAt: -1 })
     .skip(skip)
