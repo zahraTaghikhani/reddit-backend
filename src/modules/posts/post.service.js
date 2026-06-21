@@ -6,6 +6,7 @@ const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
 
 const { findPost, findPosts } = require('./post.query');
+const { findActiveUserById } = require('../users/user.query');
 const { findActiveCommunityById } = require('../communities/community.query');
 
 const { generatePostSlug } = require('../../utils/slug.util');
