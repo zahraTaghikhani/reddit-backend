@@ -68,6 +68,13 @@ async function getNewFeed(page = 1, limit = 20) {
 }
 
 async function updatePost(post, { title, body }) {
+  if (post.status !== 'active') {
+    throw new AppError(
+      ERROR_CODES.POST_NOT_MODIFIABLE,
+      'Post cannot be modified',
+    );
+  }
+
   let hasChanges = false;
 
   if (title !== undefined && title !== post.title) {
