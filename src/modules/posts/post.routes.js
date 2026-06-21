@@ -36,7 +36,7 @@ router.delete(
   '/:id',
   authenticate,
   authorizeResourceAccess(Post, 'authorId'),
-  postController.deletePost,
+  postController.deletePostByAuthor,
 );
 
 module.exports = router;

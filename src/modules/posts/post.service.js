@@ -94,7 +94,7 @@ async function updatePost(post, { title, body }) {
   return toPostResponse(post);
 }
 
-async function deletePost(post) {
+async function deletePostByAuthor(post) {
   if (post.status === 'deleted' || post.status === 'removed') {
     throw new AppError(
       ERROR_CODES.POST_ALREADY_DELETED,
@@ -141,7 +141,7 @@ module.exports = {
   getPostById,
   getNewFeed,
   updatePost,
-  deletePost,
+  deletePostByAuthor,
   getPostsByAuthorId,
   getPostsByCommunityId,
 };

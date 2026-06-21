@@ -42,8 +42,8 @@ async function updatePost(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { post });
 }
 
-async function deletePost(req, res) {
-  await postService.deletePost(req.resource);
+async function deletePostByAuthor(req, res) {
+  await postService.deletePostByAuthor(req.resource);
 
   return sendSuccess(res, HTTP_STATUS.OK, {
     message: 'Post deleted successfully',
@@ -55,5 +55,5 @@ module.exports = {
   getPostById: asyncHandler(getPostById),
   getNewFeed: asyncHandler(getNewFeed),
   updatePost: asyncHandler(updatePost),
-  deletePost: asyncHandler(deletePost),
+  deletePostByAuthor: asyncHandler(deletePostByAuthor),
 };
