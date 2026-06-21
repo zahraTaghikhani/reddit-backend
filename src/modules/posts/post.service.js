@@ -7,7 +7,10 @@ const ERROR_CODES = require('../../errors/errorCodes');
 
 const { findPost, findPosts } = require('./post.query');
 const { findActiveUserById } = require('../users/user.query');
-const { findActiveCommunityById } = require('../communities/community.query');
+const {
+  findActiveCommunityById,
+  findCommunityById,
+} = require('../communities/community.query');
 
 const { generatePostSlug } = require('../../utils/slug.util');
 const toPostResponse = require('./post.mapper');
@@ -118,6 +121,50 @@ async function deletePostByAuthor(post) {
   });
 }
 
+async function removePostByCommunity({ postId, actorId }) {
+  const post = await findPost({ _id: postId });
+
+  if (!post) {
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+  }
+
+  // Can't remove an 'inactive' community
+  if (post.status !== 'active') {
+    throw new AppError(
+      ERROR_CODES.POST_NOT_MODIFIABLE,
+      'Post cannot be modified',
+    );
+  }
+
+  // Post can be also deleted from an archived community
+  const community = await findCommunityById(post.communityId);
+
+  if (!community) {
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
+  }
+
+  const isCommunityOwner = community.createdBy.toString() === actorId;
+
+  if (!isCommunityOwner) {
+    throw new AppError(ERROR_CODES.FORBIDDEN, 'You do not own this community');
+  }
+
+  post.status = 'removed';
+  post.statusChangedAt = new Date();
+  post.lastActivityAt = new Date();
+
+  await post.save();
+
+  await Community.findByIdAndUpdate(post.communityId, {
+    $inc: { postCount: -1 },
+    $set: { lastActivityAt: new Date() },
+  });
+
+  await User.findByIdAndUpdate(post.authorId, {
+    $inc: { postCount: -1 },
+  });
+}
+
 async function getPostsByAuthorId(authorId, page = 1, limit = 10) {
   const posts = await findPosts(
     { authorId, status: 'active' },
@@ -142,6 +189,7 @@ module.exports = {
   getNewFeed,
   updatePost,
   deletePostByAuthor,
+  removePostByCommunity,
   getPostsByAuthorId,
   getPostsByCommunityId,
 };

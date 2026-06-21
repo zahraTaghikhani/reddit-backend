@@ -39,4 +39,9 @@ router.delete(
   postController.deletePostByAuthor,
 );
 
+router.delete(
+  '/:id/remove',
+  authenticate,
+  postController.removePostByCommunity,
+);
 module.exports = router;

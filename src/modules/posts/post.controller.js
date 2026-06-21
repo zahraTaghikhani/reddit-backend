@@ -50,10 +50,22 @@ async function deletePostByAuthor(req, res) {
   });
 }
 
+async function removePostByCommunity(req, res) {
+  await postService.removePostByCommunity({
+    postId: req.params.id,
+    actorId: req.user.sub,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    message: 'Post removed successfully',
+  });
+}
+
 module.exports = {
   createPost: asyncHandler(createPost),
   getPostById: asyncHandler(getPostById),
   getNewFeed: asyncHandler(getNewFeed),
   updatePost: asyncHandler(updatePost),
   deletePostByAuthor: asyncHandler(deletePostByAuthor),
+  removePostByCommunity: asyncHandler(removePostByCommunity),
 };
