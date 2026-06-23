@@ -1,7 +1,10 @@
 module.exports = (post) => {
   const author = post.authorId;
+  const community = post.communityId;
 
   const isPopulatedAuthor = author && typeof author === 'object';
+  const isPopulatedCommunity = community && typeof community === 'object';
+
   const isDeletedPost = post.status !== 'active';
   const isInactiveUser = isPopulatedAuthor && author.deactivatedAt;
 
@@ -39,5 +42,13 @@ module.exports = (post) => {
               username: author.username,
               avatarUrl: author.avatarUrl,
             },
+
+    community: isPopulatedCommunity
+      ? {
+          id: community._id.toString(),
+          name: community.name,
+          banner: community.banner,
+        }
+      : null,
   };
 };
