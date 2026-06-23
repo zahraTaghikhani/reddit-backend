@@ -56,13 +56,8 @@ async function getCommunityPage(req, res) {
   const page = Number(req.query.page) || 1;
   const limit = Number(req.query.limit) || 10;
 
-  const communityName = req.params.name;
-
-  const community = await communityService.getCommunityByName(communityName);
-
-  const communityId = community.id;
-  const posts = await postService.getPostsByCommunityId({
-    communityId,
+  const { community, posts } = await communityService.getCommunityPage({
+    communityName: req.params.name,
     page,
     limit,
   });

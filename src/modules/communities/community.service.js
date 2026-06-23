@@ -1,6 +1,7 @@
 const Community = require('./community.model');
 const CommunityMembership = require('./communityMembership.model');
 const User = require('../users/user.model');
+const Post = require('../posts/post.model');
 
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
@@ -15,6 +16,7 @@ const { findActiveUserById } = require('../users/user.query');
 
 const toCommunityResponse = require('./community.mapper');
 const { toSafeUser } = require('../users/user.mapper');
+const toPostResponse = require('../posts/post.mapper');
 
 async function createCommunity({ createdBy, name, description, banner }) {
   const user = await findActiveUserById(createdBy);
@@ -41,6 +43,28 @@ async function createCommunity({ createdBy, name, description, banner }) {
   });
 
   return toCommunityResponse(community);
+}
+
+async function getCommunityPage({ communityName, page = 1, limit = 10 }) {
+  const community = await findCommunityByName(communityName);
+
+  if (!community) {
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
+  }
+
+  const posts = await Post.find({
+    communityId: community._id,
+    status: 'active',
+  })
+    .populate('authorId', '_id username avatarUrl deactivatedAt')
+    .sort({ createdAt: -1 })
+    .skip((page - 1) * limit)
+    .limit(limit);
+
+  return {
+    community: toCommunityResponse(community),
+    posts: posts.map(toPostResponse),
+  };
 }
 
 async function getCommunityByName(name) {
@@ -242,6 +266,7 @@ async function getCommunityMembers({ communityName, page = 1, limit = 10 }) {
 module.exports = {
   createCommunity,
   getCommunityByName,
+  getCommunityPage,
   getCommunitiesFeed,
   updateCommunity,
   archiveCommunity,
