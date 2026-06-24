@@ -2,11 +2,11 @@ module.exports = (post) => {
   const author = post.authorId;
   const community = post.communityId;
 
-  const isPopulatedAuthor = author && typeof author === 'object';
-  const isPopulatedCommunity = community && typeof community === 'object';
+  const isPopulatedAuthor = Boolean(author?.username);
+  const isPopulatedCommunity = Boolean(community?.name);
 
   const isDeletedPost = post.status !== 'active';
-  const isInactiveUser = isPopulatedAuthor && author.deactivatedAt;
+  const isInactiveUser = isPopulatedAuthor && author.status !== 'active';
 
   return {
     id: post._id.toString(),
