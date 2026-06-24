@@ -53,7 +53,7 @@ async function createPost({ authorId, title, body, communityId }) {
 
 async function getPostById(id) {
   const post = await Post.findById(id)
-    .populate('authorId', '_id username avatarUrl deactivatedAt')
+    .populate('authorId', '_id username avatarUrl status')
     .populate('communityId', '_id name banner');
 
   if (!post) {

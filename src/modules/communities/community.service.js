@@ -56,7 +56,7 @@ async function getCommunityPage({ communityName, page = 1, limit = 10 }) {
     communityId: community._id,
     status: 'active',
   })
-    .populate('authorId', '_id username avatarUrl deactivatedAt')
+    .populate('authorId', '_id username avatarUrl status')
     .sort({ createdAt: -1 })
     .skip((page - 1) * limit)
     .limit(limit);
