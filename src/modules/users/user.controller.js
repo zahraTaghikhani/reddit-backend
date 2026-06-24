@@ -27,13 +27,16 @@ async function updateProfile(req, res) {
 }
 
 async function getUserPage(req, res) {
-  const user = await userService.getUserByUsername(req.params.username);
-  const posts = await postService.getPostsByAuthorId(user.id);
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
 
-  return sendSuccess(res, HTTP_STATUS.OK, {
-    user,
-    posts,
+  const { user, posts } = await userService.getUserPage({
+    username: req.params.username,
+    page,
+    limit,
   });
+
+  return sendSuccess(res, HTTP_STATUS.OK, { user, posts });
 }
 
 async function getMe(req, res) {

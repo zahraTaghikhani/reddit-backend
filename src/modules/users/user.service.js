@@ -2,11 +2,15 @@ const { hashData } = require('../../shared/security/bcrypt.util');
 
 const User = require('./user.model');
 const Session = require('../auth/session.model');
+const Post = require('../posts/post.model');
 const CommunityMembership = require('../communities/communityMembership.model');
 
 const bcryptUtil = require('../../shared/security/bcrypt.util');
+
 const { toSafeUser } = require('./user.mapper');
 const toCommunityResponse = require('../communities/community.mapper');
+const toPostResponse = require('../posts/post.mapper');
+
 const {
   findActiveUserById,
   findUserByUsername,
@@ -68,6 +72,31 @@ async function getUserByUsername(username) {
   }
 
   return toSafeUser(user);
+}
+
+async function getUserPage({ username, page = 1, limit = 10 }) {
+  const user = await findUserByUsername(username);
+
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  const skip = (page - 1) * limit;
+
+  const posts = await Post.find({
+    authorId: user._id,
+    status: 'active',
+  })
+    .populate('communityId', '_id name banner')
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+  return {
+    user: toSafeUser(user),
+    posts: posts.map(toPostResponse),
+  };
 }
 
 async function updateUser({ username, updates = {} }) {
@@ -212,6 +241,7 @@ async function getMyJoinedCommunities({ userId, page = 1, limit = 10 }) {
 module.exports = {
   createUser,
   getUserByUsername,
+  getUserPage,
   getUserById,
   updateUser,
   updateProfile,
