@@ -20,7 +20,7 @@ router.post(
   postController.createPost,
 );
 
-router.get('/feed/new', postController.getNewFeed);
+router.get('/', postController.getPostsFeed);
 router.get('/:id', postController.getPostById);
 
 router.patch(

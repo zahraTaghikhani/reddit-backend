@@ -27,15 +27,19 @@ async function getPostById(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { post });
 }
 
-async function getNewFeed(req, res) {
+async function getPostsFeed(req, res) {
   const page = Number(req.query.page) || 1;
   const limit = Number(req.query.limit) || 10;
+  const feed = req.query.feed || 'new';
 
-  const posts = await postService.getNewFeed(page, limit);
+  const posts = await postService.getPostsFeed({
+    feedType: feed,
+    page,
+    limit,
+  });
 
   return sendSuccess(res, HTTP_STATUS.OK, { posts });
 }
-
 async function updatePost(req, res) {
   const post = await postService.updatePost(req.resource, req.body);
 
@@ -64,7 +68,7 @@ async function removePostByCommunity(req, res) {
 module.exports = {
   createPost: asyncHandler(createPost),
   getPostById: asyncHandler(getPostById),
-  getNewFeed: asyncHandler(getNewFeed),
+  getPostsFeed: asyncHandler(getPostsFeed),
   updatePost: asyncHandler(updatePost),
   deletePostByAuthor: asyncHandler(deletePostByAuthor),
   removePostByCommunity: asyncHandler(removePostByCommunity),

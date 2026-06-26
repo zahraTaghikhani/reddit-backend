@@ -63,8 +63,36 @@ async function getPostById(id) {
   return toPostResponse(post);
 }
 
-async function getNewFeed(page = 1, limit = 20) {
-  const posts = await findPosts({ status: 'active' }, { page, limit });
+async function getPostsFeed({ feedType, page = 1, limit = 10 }) {
+  const skip = (page - 1) * limit;
+
+  let sortQuery;
+
+  switch (feedType) {
+    case 'new':
+      sortQuery = { createdAt: -1 };
+      break;
+
+    case 'old':
+      sortQuery = { createdAt: 1 };
+      break;
+
+    case 'active':
+      sortQuery = { lastActivityAt: -1 };
+      break;
+
+    default:
+      throw new AppError(ERROR_CODES.INVALID_FEED_TYPE, 'Invalid feed type');
+  }
+
+  const posts = await Post.find({
+    status: 'active',
+  })
+    .populate('authorId', '_id username avatarUrl status')
+    .populate('communityId', '_id name banner')
+    .sort(sortQuery)
+    .skip(skip)
+    .limit(limit);
 
   return posts.map(toPostResponse);
 }
@@ -195,7 +223,7 @@ async function getPostsByCommunityId({ communityId, page = 1, limit = 10 }) {
 module.exports = {
   createPost,
   getPostById,
-  getNewFeed,
+  getPostsFeed,
   updatePost,
   deletePostByAuthor,
   removePostByCommunity,
