@@ -4,8 +4,10 @@ const router = express.Router();
 const Post = require('./post.model');
 
 const postController = require('./post.controller');
+const commentController = require('../comments/comment.controller');
 
 const postSchemas = require('./post.validation');
+const commentSchemas = require('../comments/comment.validation');
 
 const authenticate = require('../../middlewares/authenticate.middleware');
 const validate = require('../../middlewares/validate.middleware');
@@ -18,6 +20,14 @@ router.post(
   sanitizeBody,
   validate(postSchemas.createPostSchema),
   postController.createPost,
+);
+
+router.post(
+  '/:postId/comments',
+  authenticate,
+  sanitizeBody,
+  validate(commentSchemas.createCommentSchema),
+  commentController.createComment,
 );
 
 router.get('/', postController.getPostsFeed);
