@@ -36,6 +36,12 @@ const commentSchema = new mongoose.Schema(
       maxlength: 10000,
     },
 
+    replyCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     status: {
       type: String,
       enum: ['active', 'deleted'],
