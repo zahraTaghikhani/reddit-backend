@@ -4,6 +4,8 @@ const Post = require('../posts/post.model');
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
 
+const toCommentResponse = require('./comment.mapper');
+
 const { findPost } = require('../posts/post.query');
 const { findActiveUserById } = require('../users/user.query');
 
@@ -113,7 +115,27 @@ async function createReply({ authorId, parentCommentId, body }) {
   };
 }
 
+async function getPostComments({ postId, page = 1, limit = 10 }) {
+  // Find any post
+  const post = await findPost({ _id: postId });
+  if (!post) {
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+  }
+
+  const skip = (page - 1) * limit;
+
+  const comments = await Comment.find({ postId, parentId: null })
+    .populate('authorId', '_id username avatarUrl status')
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+  return comments.map(toCommentResponse);
+}
+
 module.exports = {
   createComment,
   createReply,
+  getPostComments,
 };

@@ -32,6 +32,7 @@ router.post(
 
 router.get('/', postController.getPostsFeed);
 router.get('/:id', postController.getPostById);
+router.get('/:postId/comments', commentController.getPostComments);
 
 router.patch(
   '/:id',

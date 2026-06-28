@@ -25,7 +25,21 @@ async function createReply(req, res) {
   return sendSuccess(res, HTTP_STATUS.CREATED, { reply });
 }
 
+async function getPostComments(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+
+  const comments = await commentService.getPostComments({
+    postId: req.params.postId,
+    page,
+    limit,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, { comments });
+}
+
 module.exports = {
   createComment: asyncHandler(createComment),
   createReply: asyncHandler(createReply),
+  getPostComments: asyncHandler(getPostComments),
 };
