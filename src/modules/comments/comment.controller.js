@@ -18,7 +18,7 @@ async function createComment(req, res) {
 async function createReply(req, res) {
   const reply = await commentService.createReply({
     authorId: req.user.sub,
-    parentCommentId: req.params.parentCommentId,
+    parentCommentId: req.params.commentId,
     body: req.body.body,
   });
 

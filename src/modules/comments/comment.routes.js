@@ -10,7 +10,7 @@ const validate = require('../../middlewares/validate.middleware');
 const sanitizeBody = require('../../middlewares/sanitizeBody.middleware');
 
 router.post(
-  '/:parentCommentId/replies',
+  '/:commentId/replies',
   authenticate,
   sanitizeBody,
   validate(commentSchemas.createReplySchema),
