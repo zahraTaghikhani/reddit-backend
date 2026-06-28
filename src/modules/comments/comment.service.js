@@ -134,8 +134,28 @@ async function getPostComments({ postId, page = 1, limit = 10 }) {
   return comments.map(toCommentResponse);
 }
 
+async function getCommentReplies({ parentCommentId, page = 1, limit = 10 }) {
+  // Find the comment (active/inactive)
+  const parentComment = await Comment.findById(parentCommentId);
+  if (!parentComment) {
+    throw new AppError(ERROR_CODES.COMMENT_NOT_FOUND, 'Comment not found');
+  }
+
+  const skip = (page - 1) * limit;
+
+  const replies = await Comment.find({ parentId: parentComment._id })
+    .populate('authorId', '_id username avatarUrl status')
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+  return replies.map(toCommentResponse);
+}
+
 module.exports = {
   createComment,
   createReply,
   getPostComments,
+  getCommentReplies,
 };

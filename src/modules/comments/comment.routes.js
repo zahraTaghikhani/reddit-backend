@@ -17,4 +17,6 @@ router.post(
   commentController.createReply,
 );
 
+router.get('/:commentId/replies', commentController.getCommentReplies);
+
 module.exports = router;
