@@ -10,6 +10,7 @@ module.exports = (comment) => {
     id: comment._id.toString(),
 
     body: isDeletedComment ? '[deleted]' : comment.body,
+    replyCount: comment.replyCount,
 
     createdAt: comment.createdAt,
     editedAt: comment.editedAt,
