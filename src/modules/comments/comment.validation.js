@@ -12,6 +12,11 @@ const createCommentSchema = z.object({
   body: bodyRules,
 });
 
+const createReplySchema = z.object({
+  body: bodyRules,
+});
+
 module.exports = {
   createCommentSchema,
+  createReplySchema,
 };
