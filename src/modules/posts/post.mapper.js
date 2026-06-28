@@ -18,6 +18,7 @@ module.exports = (post) => {
     score: post.score,
     upvoteCount: post.upvoteCount,
     downvoteCount: post.downvoteCount,
+    topLevelCommentCount: post.topLevelCommentCount,
     commentCount: post.commentCount,
 
     createdAt: post.createdAt,
