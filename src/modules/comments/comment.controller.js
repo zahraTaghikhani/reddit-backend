@@ -15,6 +15,17 @@ async function createComment(req, res) {
   return sendSuccess(res, HTTP_STATUS.CREATED, { comment });
 }
 
+async function createReply(req, res) {
+  const reply = await commentService.createReply({
+    authorId: req.user.sub,
+    parentCommentId: req.params.parentCommentId,
+    body: req.body.body,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.CREATED, { reply });
+}
+
 module.exports = {
   createComment: asyncHandler(createComment),
+  createReply: asyncHandler(createReply),
 };
