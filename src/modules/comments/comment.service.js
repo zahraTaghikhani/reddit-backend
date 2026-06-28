@@ -28,6 +28,7 @@ async function createComment({ authorId, postId, body }) {
 
   await Post.findByIdAndUpdate(post._id, {
     $inc: {
+      topLevelCommentCount: 1,
       commentCount: 1,
     },
     $set: {
