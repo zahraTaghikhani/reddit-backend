@@ -73,6 +73,12 @@ const PostSchema = new mongoose.Schema(
       min: 0,
     },
 
+    topLevelCommentCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     commentCount: {
       type: Number,
       default: 0,
