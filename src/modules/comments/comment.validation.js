@@ -16,7 +16,12 @@ const createReplySchema = z.object({
   body: bodyRules,
 });
 
+const updateCommentSchema = z.object({
+  body: bodyRules,
+});
+
 module.exports = {
   createCommentSchema,
   createReplySchema,
+  updateCommentSchema,
 };
