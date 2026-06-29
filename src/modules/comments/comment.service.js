@@ -153,9 +153,51 @@ async function getCommentReplies({ parentCommentId, page = 1, limit = 10 }) {
   return replies.map(toCommentResponse);
 }
 
+async function updateComment({ comment, authorId }, { body }) {
+  const author = await findActiveUserById(authorId);
+  if (!author) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  if (comment.status !== 'active') {
+    throw new AppError(
+      ERROR_CODES.COMMENT_NOT_MODIFIABLE,
+      'Comment cannot be modified',
+    );
+  }
+
+  const post = await findPost({
+    _id: comment.postId,
+    status: 'active',
+  });
+  if (!post) {
+    throw new AppError(
+      ERROR_CODES.COMMENT_NOT_MODIFIABLE,
+      'Comment cannot be modified',
+    );
+  }
+
+  if (body !== comment.body) {
+    comment.body = body;
+
+    const now = new Date();
+
+    comment.editedAt = now;
+    comment.lastActivityAt = now;
+    post.lastActivityAt = now;
+
+    await comment.save();
+    await post.save();
+  }
+
+  await comment.populate('authorId', '_id username avatarUrl status');
+  return toCommentResponse(comment);
+}
+
 module.exports = {
   createComment,
   createReply,
   getPostComments,
   getCommentReplies,
+  updateComment,
 };

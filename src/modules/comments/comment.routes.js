@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 
+const Comment = require('./comment.model');
+
 const commentController = require('./comment.controller');
 
 const commentSchemas = require('./comment.validation');
@@ -8,6 +10,7 @@ const commentSchemas = require('./comment.validation');
 const authenticate = require('../../middlewares/authenticate.middleware');
 const validate = require('../../middlewares/validate.middleware');
 const sanitizeBody = require('../../middlewares/sanitizeBody.middleware');
+const authorizeResourceAccess = require('../../middlewares/authorizeResourceAccess.middleware');
 
 router.post(
   '/:commentId/replies',
@@ -18,5 +21,14 @@ router.post(
 );
 
 router.get('/:commentId/replies', commentController.getCommentReplies);
+
+router.patch(
+  '/:id',
+  authenticate,
+  authorizeResourceAccess(Comment, 'authorId'),
+  sanitizeBody,
+  validate(commentSchemas.updateCommentSchema),
+  commentController.updateComment,
+);
 
 module.exports = router;

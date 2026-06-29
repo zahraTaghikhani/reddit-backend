@@ -51,9 +51,22 @@ async function getCommentReplies(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { replies });
 }
 
+async function updateComment(req, res) {
+  const comment = await commentService.updateComment(
+    {
+      comment: req.resource,
+      authorId: req.user.sub,
+    },
+    { body: req.body.body },
+  );
+
+  return sendSuccess(res, HTTP_STATUS.OK, { comment });
+}
+
 module.exports = {
   createComment: asyncHandler(createComment),
   createReply: asyncHandler(createReply),
   getPostComments: asyncHandler(getPostComments),
   getCommentReplies: asyncHandler(getCommentReplies),
+  updateComment: asyncHandler(updateComment),
 };
