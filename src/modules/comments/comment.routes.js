@@ -20,6 +20,8 @@ router.post(
   commentController.createReply,
 );
 
+router.get('/', commentController.getCommentsFeed);
+
 router.get('/:commentId/replies', commentController.getCommentReplies);
 
 router.patch(

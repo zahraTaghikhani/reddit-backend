@@ -234,6 +234,41 @@ async function deleteComment({ comment, authorId }) {
     });
   }
 }
+
+async function getCommentsFeed({ feedType, page = 1, limit = 10 }) {
+  const skip = (page - 1) * limit;
+
+  let sortQuery;
+
+  switch (feedType) {
+    case 'new':
+      sortQuery = { createdAt: -1 };
+      break;
+
+    case 'old':
+      sortQuery = { createdAt: 1 };
+      break;
+
+    case 'active':
+      sortQuery = { lastActivityAt: -1 };
+      break;
+
+    default:
+      throw new AppError(ERROR_CODES.INVALID_FEED_TYPE, 'Invalid feed type');
+  }
+
+  const comments = await Comment.find({
+    status: 'active',
+  })
+    .populate('authorId', '_id username avatarUrl status')
+    .sort(sortQuery)
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+  return comments.map(toCommentResponse);
+}
+
 module.exports = {
   createComment,
   createReply,
@@ -241,4 +276,5 @@ module.exports = {
   getCommentReplies,
   updateComment,
   deleteComment,
+  getCommentsFeed,
 };

@@ -74,6 +74,22 @@ async function deleteComment(req, res) {
   });
 }
 
+async function getCommentsFeed(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+  const feedType = req.query.feed || 'new';
+
+  const comments = await commentService.getCommentsFeed({
+    feedType,
+    page,
+    limit,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    comments,
+  });
+}
+
 module.exports = {
   createComment: asyncHandler(createComment),
   createReply: asyncHandler(createReply),
@@ -81,4 +97,5 @@ module.exports = {
   getCommentReplies: asyncHandler(getCommentReplies),
   updateComment: asyncHandler(updateComment),
   deleteComment: asyncHandler(deleteComment),
+  getCommentsFeed: asyncHandler(getCommentsFeed),
 };
