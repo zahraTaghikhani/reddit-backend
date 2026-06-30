@@ -174,6 +174,7 @@ async function updateComment({ comment, authorId }, { body }) {
     throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
   }
 
+  // If there has been actually a change, update post's and comment's lastActivityAt and comment's edited at
   if (body !== comment.body) {
     comment.body = body;
 
@@ -185,6 +186,13 @@ async function updateComment({ comment, authorId }, { body }) {
 
     await comment.save();
     await post.save();
+
+    // If the comment is a reply, update its parent lastActivityAt
+    if (comment.parentId) {
+      await Comment.findByIdAndUpdate(comment.parentId, {
+        $set: { lastActivityAt: now },
+      });
+    }
   }
 
   await comment.populate('authorId', '_id username avatarUrl status');
