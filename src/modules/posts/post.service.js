@@ -144,7 +144,6 @@ async function deletePostByAuthor(post) {
 
   post.status = 'deleted';
   post.statusChangedAt = new Date();
-  post.lastActivityAt = new Date();
 
   await post.save();
 
@@ -188,7 +187,6 @@ async function removePostByCommunity({ postId, actorId }) {
 
   post.status = 'removed';
   post.statusChangedAt = new Date();
-  post.lastActivityAt = new Date();
 
   await post.save();
 
