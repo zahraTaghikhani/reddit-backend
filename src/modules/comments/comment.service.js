@@ -171,10 +171,7 @@ async function updateComment({ comment, authorId }, { body }) {
     status: 'active',
   });
   if (!post) {
-    throw new AppError(
-      ERROR_CODES.COMMENT_NOT_MODIFIABLE,
-      'Comment cannot be modified',
-    );
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
   }
 
   if (body !== comment.body) {
