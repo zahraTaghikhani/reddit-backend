@@ -194,10 +194,51 @@ async function updateComment({ comment, authorId }, { body }) {
   return toCommentResponse(comment);
 }
 
+async function deleteComment({ comment, authorId }) {
+  const author = await findActiveUserById(authorId);
+  if (!author) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  if (comment.status !== 'active') {
+    throw new AppError(
+      ERROR_CODES.COMMENT_NOT_MODIFIABLE,
+      'Comment cannot be modified',
+    );
+  }
+
+  const post = await findPost({
+    _id: comment.postId,
+    status: 'active',
+  });
+
+  if (!post) {
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+  }
+
+  comment.status = 'deleted';
+  comment.deletedAt = new Date();
+
+  post.commentCount = Math.max(0, post.commentCount - 1);
+
+  if (comment.parentId === null) {
+    post.topLevelCommentCount = Math.max(0, post.topLevelCommentCount - 1);
+  }
+
+  await comment.save();
+  await post.save();
+
+  if (comment.parentId) {
+    await Comment.findByIdAndUpdate(comment.parentId, {
+      $inc: { replyCount: -1 },
+    });
+  }
+}
 module.exports = {
   createComment,
   createReply,
   getPostComments,
   getCommentReplies,
   updateComment,
+  deleteComment,
 };

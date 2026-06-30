@@ -31,4 +31,11 @@ router.patch(
   commentController.updateComment,
 );
 
+router.delete(
+  '/:id',
+  authenticate,
+  authorizeResourceAccess(Comment, 'authorId'),
+  commentController.deleteComment,
+);
+
 module.exports = router;

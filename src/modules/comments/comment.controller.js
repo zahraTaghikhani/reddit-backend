@@ -63,10 +63,22 @@ async function updateComment(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { comment });
 }
 
+async function deleteComment(req, res) {
+  await commentService.deleteComment({
+    comment: req.resource,
+    authorId: req.user.sub,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, {
+    message: 'Comment deleted successfully',
+  });
+}
+
 module.exports = {
   createComment: asyncHandler(createComment),
   createReply: asyncHandler(createReply),
   getPostComments: asyncHandler(getPostComments),
   getCommentReplies: asyncHandler(getCommentReplies),
   updateComment: asyncHandler(updateComment),
+  deleteComment: asyncHandler(deleteComment),
 };
