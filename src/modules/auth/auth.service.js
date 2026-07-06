@@ -155,7 +155,7 @@ const refreshSession = async (refreshToken) => {
     // Reuse detection
     const reusedSession = await Session.findOne({
       previousTokenHash: incomingHash,
-    });
+    }).lean();
 
     if (reusedSession) {
       await Session.deleteMany({ userId: reusedSession.userId });

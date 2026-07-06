@@ -59,7 +59,8 @@ async function getCommunityPage({ communityName, page = 1, limit = 10 }) {
     .populate('authorId', '_id username avatarUrl status')
     .sort({ createdAt: -1 })
     .skip((page - 1) * limit)
-    .limit(limit);
+    .limit(limit)
+    .lean();
 
   return {
     community: toCommunityResponse(community),
@@ -102,7 +103,8 @@ async function getCommunitiesFeed({ feedType, page = 1, limit = 10 }) {
   const communities = await Community.find({ status: 'active' })
     .sort(sortQuery)
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
 
   return communities.map(toCommunityResponse);
 }
@@ -166,7 +168,7 @@ async function joinCommunity({ userId, communityName }) {
   const existingMembership = await CommunityMembership.findOne({
     userId,
     communityId: community._id,
-  });
+  }).lean();
 
   if (existingMembership) {
     throw new AppError(
@@ -211,7 +213,7 @@ async function leaveCommunity({ userId, communityName }) {
   const existingMembership = await CommunityMembership.findOne({
     userId,
     communityId: community._id,
-  });
+  }).lean();
 
   // Can't leave if not a member
   if (!existingMembership) {
@@ -258,7 +260,8 @@ async function getCommunityMembers({ communityName, page = 1, limit = 10 }) {
     .populate('userId')
     .sort({ joinedAt: -1 })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
 
   return members.map((m) => toSafeUser(m.userId));
 }

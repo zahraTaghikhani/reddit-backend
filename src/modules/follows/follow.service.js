@@ -33,7 +33,7 @@ async function followUser({ followerId, followingUsername }) {
   const alreadyFollowing = await Follow.findOne({
     followerId,
     followingId: followingUser._id,
-  });
+  }).lean();
 
   if (alreadyFollowing) {
     throw new AppError(
@@ -72,7 +72,7 @@ async function unfollowUser({ followerId, followingUsername }) {
   const existingFollow = await Follow.findOne({
     followerId,
     followingId: followingUser._id,
-  });
+  }).lean();
 
   if (!existingFollow) {
     throw new AppError(
@@ -111,7 +111,8 @@ async function getUserFollowers({ username, page = 1, limit = 10 }) {
     .populate('followerId')
     .sort({ followedAt: -1 })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
 
   return followers.map((f) => toSafeUser(f.followerId));
 }
@@ -131,7 +132,8 @@ async function getUserFollowings({ username, page = 1, limit = 10 }) {
     .populate('followingId')
     .sort({ followedAt: -1 })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
 
   return followings.map((f) => toSafeUser(f.followingId));
 }

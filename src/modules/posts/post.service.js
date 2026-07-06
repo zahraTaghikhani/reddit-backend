@@ -54,7 +54,8 @@ async function createPost({ authorId, title, body, communityId }) {
 async function getPostById(id) {
   const post = await Post.findById(id)
     .populate('authorId', '_id username avatarUrl status')
-    .populate('communityId', '_id name banner');
+    .populate('communityId', '_id name banner')
+    .lean();
 
   if (!post) {
     throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
@@ -92,7 +93,8 @@ async function getPostsFeed({ feedType, page = 1, limit = 10 }) {
     .populate('communityId', '_id name banner')
     .sort(sortQuery)
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
 
   return posts.map(toPostResponse);
 }

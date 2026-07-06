@@ -64,7 +64,7 @@ async function createReply({ authorId, parentCommentId, body }) {
   const parentComment = await Comment.findOne({
     _id: parentCommentId,
     status: 'active',
-  });
+  }).lean();
   if (!parentComment) {
     throw new AppError(ERROR_CODES.COMMENT_NOT_FOUND, 'Comment not found');
   }

@@ -28,7 +28,8 @@ async function fetchJoinedCommunities(userId, page, limit) {
     .populate('communityId')
     .sort({ joinedAt: -1 })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
 
   return communities.map((c) => toCommunityResponse(c.communityId));
 }
