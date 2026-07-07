@@ -108,7 +108,7 @@ async function getUserFollowers({ username, page = 1, limit = 10 }) {
   const followers = await Follow.find({
     followingId: user._id,
   })
-    .populate('followerId')
+    .populate('followerId', '_id username avatarUrl status')
     .sort({ followedAt: -1 })
     .skip(skip)
     .limit(limit)
@@ -129,7 +129,7 @@ async function getUserFollowings({ username, page = 1, limit = 10 }) {
   const followings = await Follow.find({
     followerId: user._id,
   })
-    .populate('followingId')
+    .populate('followingId', '_id username avatarUrl status')
     .sort({ followedAt: -1 })
     .skip(skip)
     .limit(limit)
