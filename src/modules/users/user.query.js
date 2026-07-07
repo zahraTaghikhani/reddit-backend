@@ -1,14 +1,14 @@
 const User = require('./user.model');
 
 // Active users only
-async function findActiveUserById(id) {
+function findActiveUserById(id) {
   return User.findOne({
     _id: id,
     status: 'active',
   });
 }
 
-async function findActiveUserByUsername(username) {
+function findActiveUserByUsername(username) {
   return User.findOne({
     username,
     status: 'active',
@@ -16,11 +16,11 @@ async function findActiveUserByUsername(username) {
 }
 
 // Includes deleted users
-async function findUserById(id) {
+function findUserById(id) {
   return User.findById(id);
 }
 
-async function findUserByUsername(username) {
+function findUserByUsername(username) {
   return User.findOne({ username });
 }
 
