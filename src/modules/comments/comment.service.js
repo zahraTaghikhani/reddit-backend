@@ -6,7 +6,7 @@ const ERROR_CODES = require('../../errors/errorCodes');
 
 const toCommentResponse = require('./comment.mapper');
 
-const { findPost } = require('../posts/post.query');
+const { findPostById, findActivePostById } = require('../posts/post.query');
 const { findActiveUserById } = require('../users/user.query');
 
 async function createComment({ authorId, postId, body }) {
@@ -16,7 +16,7 @@ async function createComment({ authorId, postId, body }) {
   }
 
   // Can't comment under inactive posts
-  const post = await findPost({ _id: postId, status: 'active' });
+  const post = await findActivePostById(postId);
   if (!post) {
     throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
   }
@@ -70,7 +70,7 @@ async function createReply({ authorId, parentCommentId, body }) {
   }
 
   // Can't reply under inactive posts
-  const post = await findPost({ _id: parentComment.postId, status: 'active' });
+  const post = await findActivePostById(parentComment.postId);
   if (!post) {
     throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
   }
@@ -117,7 +117,7 @@ async function createReply({ authorId, parentCommentId, body }) {
 
 async function getPostComments({ postId, page = 1, limit = 10 }) {
   // Find any post
-  const post = await findPost({ _id: postId });
+  const post = await findPostById(postId);
   if (!post) {
     throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
   }
@@ -166,10 +166,7 @@ async function updateComment({ comment, authorId }, { body }) {
     );
   }
 
-  const post = await findPost({
-    _id: comment.postId,
-    status: 'active',
-  });
+  const post = await findActivePostById(comment.postId);
   if (!post) {
     throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
   }
@@ -212,10 +209,7 @@ async function deleteComment({ comment, authorId }) {
     );
   }
 
-  const post = await findPost({
-    _id: comment.postId,
-    status: 'active',
-  });
+  const post = await findActivePostById(comment.postId);
 
   if (!post) {
     throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');

@@ -1,18 +1,17 @@
 const Post = require('./post.model');
 
-async function findPost(filter = {}) {
-  return Post.findOne(filter);
+function findPostById(id) {
+  return Post.findById(id);
 }
 
-async function findPosts(filter = {}, options = {}) {
-  const { page = 1, limit = 10, sort = { createdAt: -1 } } = options;
-
-  const skip = (page - 1) * limit;
-
-  return Post.find(filter).sort(sort).skip(skip).limit(limit);
+function findActivePostById(id) {
+  return Post.findOne({
+    _id: id,
+    status: 'active',
+  });
 }
 
 module.exports = {
-  findPost,
-  findPosts,
+  findPostById,
+  findActivePostById,
 };
