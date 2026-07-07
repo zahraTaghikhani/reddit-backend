@@ -11,10 +11,12 @@ function toSafeUser(user, { masked = false } = {}) {
     };
   }
 
+  const isInactive = user.status !== 'active';
+
   return {
     id: user._id,
-    username: user.deactivatedAt ? '[deleted]' : user.username,
-    displayName: user.deactivatedAt ? '[deleted]' : user.displayName,
+    username: isInactive ? '[deleted]' : user.username,
+    displayName: isInactive ? '[deleted]' : user.displayName,
     role: user.role,
     createdAt: user.createdAt,
     bio: user.bio,
