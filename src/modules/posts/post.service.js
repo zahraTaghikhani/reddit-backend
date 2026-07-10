@@ -48,6 +48,11 @@ async function createPost({ authorId, title, body, communityId }) {
     $inc: { postCount: 1 },
   });
 
+  (await post.populate('authorId', '_id username avatarUrl status')).populate(
+    'communityId',
+    '_id name banner',
+  );
+
   return toPostResponse(post);
 }
 
@@ -133,6 +138,11 @@ async function updatePost(post, { title, body }) {
     });
   }
 
+  (await post.populate('authorId', '_id username avatarUrl status')).populate(
+    'communityId',
+    '_id name banner',
+  );
+
   return toPostResponse(post);
 }
 
@@ -206,6 +216,7 @@ async function getPostsByAuthorId(authorId, page = 1, limit = 10) {
   const skip = (page - 1) * limit;
 
   const posts = await Post.find({ authorId, status: 'active' })
+    .populate('communityId', '_id name banner')
     .skip(skip)
     .limit(limit)
     .lean();
@@ -217,6 +228,7 @@ async function getPostsByCommunityId({ communityId, page = 1, limit = 10 }) {
   const skip = (page - 1) * limit;
 
   const posts = await Post.find({ communityId, status: 'active' })
+    .populate('authorId', '_id username avatarUrl status')
     .skip(skip)
     .limit(limit)
     .lean();
