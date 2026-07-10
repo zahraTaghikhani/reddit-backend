@@ -257,7 +257,7 @@ async function getCommunityMembers({ communityName, page = 1, limit = 10 }) {
   const skip = (page - 1) * limit;
 
   const members = await CommunityMembership.find({ communityId: community._id })
-    .populate('userId')
+    .populate('userId', '_id username avatarUrl status')
     .sort({ joinedAt: -1 })
     .skip(skip)
     .limit(limit)
