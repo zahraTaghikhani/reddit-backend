@@ -25,7 +25,7 @@ async function fetchJoinedCommunities(userId, page, limit) {
   const skip = (page - 1) * limit;
 
   const communities = await CommunityMembership.find({ userId })
-    .populate('communityId')
+    .populate('communityId', '_id name banner')
     .sort({ joinedAt: -1 })
     .skip(skip)
     .limit(limit)
