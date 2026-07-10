@@ -136,7 +136,7 @@ async function getPostComments({ postId, page = 1, limit = 10 }) {
 
 async function getCommentReplies({ parentCommentId, page = 1, limit = 10 }) {
   // Find the comment (active/inactive)
-  const parentComment = await Comment.findById(parentCommentId);
+  const parentComment = await Comment.findById(parentCommentId).lean();
   if (!parentComment) {
     throw new AppError(ERROR_CODES.COMMENT_NOT_FOUND, 'Comment not found');
   }
