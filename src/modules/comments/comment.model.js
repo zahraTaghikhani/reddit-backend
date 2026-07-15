@@ -42,6 +42,24 @@ const commentSchema = new mongoose.Schema(
       min: 0,
     },
 
+    score: {
+      type: Number,
+      default: 0,
+      index: true,
+    },
+
+    upvoteCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    downvoteCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     status: {
       type: String,
       enum: ['active', 'deleted'],
