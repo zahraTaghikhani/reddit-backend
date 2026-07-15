@@ -65,6 +65,26 @@ async function removePostByCommunity(req, res) {
   });
 }
 
+async function upvotePost(req, res) {
+  const result = await postService.votePost({
+    voterId: req.user.sub,
+    postId: req.params.id,
+    direction: 1,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, result);
+}
+
+async function downvotePost(req, res) {
+  const result = await postService.votePost({
+    voterId: req.user.sub,
+    postId: req.params.id,
+    direction: -1,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, result);
+}
+
 module.exports = {
   createPost: asyncHandler(createPost),
   getPostById: asyncHandler(getPostById),
@@ -72,4 +92,6 @@ module.exports = {
   updatePost: asyncHandler(updatePost),
   deletePostByAuthor: asyncHandler(deletePostByAuthor),
   removePostByCommunity: asyncHandler(removePostByCommunity),
+  upvotePost: asyncHandler(upvotePost),
+  downvotePost: asyncHandler(downvotePost),
 };

@@ -30,6 +30,9 @@ router.post(
   commentController.createComment,
 );
 
+router.post('/:id/upvote', authenticate, postController.upvotePost);
+router.post('/:id/downvote', authenticate, postController.downvotePost);
+
 router.get('/', postController.getPostsFeed);
 router.get('/:id', postController.getPostById);
 router.get('/:postId/comments', commentController.getPostComments);
