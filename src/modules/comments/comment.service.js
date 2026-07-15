@@ -1,5 +1,6 @@
 const Comment = require('./comment.model');
 const Post = require('../posts/post.model');
+const Vote = require('../votes/vote.model');
 
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
@@ -8,6 +9,7 @@ const toCommentResponse = require('./comment.mapper');
 
 const { findPostById, findActivePostById } = require('../posts/post.query');
 const { findActiveUserById } = require('../users/user.query');
+const { findActiveCommunityById } = require('../communities/community.query');
 
 async function createComment({ authorId, postId, body }) {
   const author = await findActiveUserById(authorId);
@@ -268,6 +270,103 @@ async function getCommentsFeed({ feedType, page = 1, limit = 10 }) {
   return comments.map(toCommentResponse);
 }
 
+async function voteComment({ voterId, commentId, direction }) {
+  // Voter must be active
+  const voter = await findActiveUserById(voterId);
+  if (!voter) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  // Comment must be active
+  const comment = await Comment.findOne({ _id: commentId, status: 'active' });
+  if (!comment) {
+    throw new AppError(ERROR_CODES.COMMENT_NOT_FOUND, 'Comment not found');
+  }
+
+  // Post must be active
+  const post = await findActivePostById(comment.postId);
+  if (!post) {
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+  }
+
+  // Check if the user has already voted on this comment
+  const existingVote = await Vote.findOne({
+    voterId: voter._id,
+    targetId: comment._id,
+    targetType: 'comment',
+  });
+
+  let userVote;
+
+  // ---------------------------------------------------------
+  // Case 1: User has never voted → create a new vote
+  // ---------------------------------------------------------
+  if (!existingVote) {
+    await Vote.create({
+      value: direction,
+      targetId: comment._id,
+      voterId: voter._id,
+      targetType: 'comment',
+    });
+
+    if (direction === 1) {
+      comment.upvoteCount++;
+      comment.score++;
+    } else {
+      comment.downvoteCount++;
+      comment.score--;
+    }
+
+    userVote = direction;
+  }
+
+  // ---------------------------------------------------------
+  // Case 2: User clicked the same vote again → remove vote
+  // ---------------------------------------------------------
+  else if (existingVote.value === direction) {
+    await existingVote.deleteOne();
+
+    if (direction === 1) {
+      comment.upvoteCount--;
+      comment.score--;
+    } else {
+      comment.downvoteCount--;
+      comment.score++;
+    }
+
+    userVote = null;
+  }
+
+  // ---------------------------------------------------------
+  // Case 3: User switched vote → update existing vote
+  // ---------------------------------------------------------
+  else {
+    existingVote.value = direction;
+    await existingVote.save();
+
+    if (direction === 1) {
+      comment.downvoteCount--;
+      comment.upvoteCount++;
+      comment.score += 2;
+    } else {
+      comment.upvoteCount--;
+      comment.downvoteCount++;
+      comment.score -= 2;
+    }
+
+    userVote = direction;
+  }
+
+  await comment.save();
+
+  return {
+    score: comment.score,
+    upvoteCount: comment.upvoteCount,
+    downvoteCount: comment.downvoteCount,
+    userVote,
+  };
+}
+
 module.exports = {
   createComment,
   createReply,
@@ -276,4 +375,5 @@ module.exports = {
   updateComment,
   deleteComment,
   getCommentsFeed,
+  voteComment,
 };
