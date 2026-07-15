@@ -90,6 +90,26 @@ async function getCommentsFeed(req, res) {
   });
 }
 
+async function upvoteComment(req, res) {
+  const result = await commentService.voteComment({
+    voterId: req.user.sub,
+    commentId: req.params.id,
+    direction: 1,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, result);
+}
+
+async function downvoteComment(req, res) {
+  const result = await commentService.voteComment({
+    voterId: req.user.sub,
+    commentId: req.params.id,
+    direction: -1,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, result);
+}
+
 module.exports = {
   createComment: asyncHandler(createComment),
   createReply: asyncHandler(createReply),
@@ -98,4 +118,6 @@ module.exports = {
   updateComment: asyncHandler(updateComment),
   deleteComment: asyncHandler(deleteComment),
   getCommentsFeed: asyncHandler(getCommentsFeed),
+  upvoteComment: asyncHandler(upvoteComment),
+  downvoteComment: asyncHandler(downvoteComment),
 };
