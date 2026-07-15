@@ -1,11 +1,12 @@
 const Post = require('./post.model');
 const User = require('../users/user.model');
 const Community = require('../communities/community.model');
+const Vote = require('../votes/vote.model');
 
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
 
-const { findPostById } = require('./post.query');
+const { findPostById, findActivePostById } = require('./post.query');
 const { findActiveUserById } = require('../users/user.query');
 const {
   findActiveCommunityById,
@@ -236,6 +237,97 @@ async function getPostsByCommunityId({ communityId, page = 1, limit = 10 }) {
   return posts.map(toPostResponse);
 }
 
+async function votePost({ voterId, postId, direction }) {
+  // Voter must be active
+  const voter = await findActiveUserById(voterId);
+  if (!voter) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+  }
+
+  // Post must be active
+  const post = await findActivePostById(postId);
+  if (!post) {
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+  }
+
+  // Check if the user has already voted on this post
+  const existingVote = await Vote.findOne({
+    voterId: voter._id,
+    targetId: post._id,
+    targetType: 'post',
+  });
+
+  let userVote;
+
+  // ---------------------------------------------------------
+  // Case 1: User has never voted → create a new vote
+  // ---------------------------------------------------------
+  if (!existingVote) {
+    await Vote.create({
+      value: direction,
+      targetId: post._id,
+      voterId: voter._id,
+      targetType: 'post',
+    });
+
+    if (direction === 1) {
+      post.upvoteCount++;
+      post.score++;
+    } else {
+      post.downvoteCount++;
+      post.score--;
+    }
+
+    userVote = direction;
+  }
+
+  // ---------------------------------------------------------
+  // Case 2: User clicked the same vote again → remove vote
+  // ---------------------------------------------------------
+  else if (existingVote.value === direction) {
+    await existingVote.deleteOne();
+
+    if (direction === 1) {
+      post.upvoteCount--;
+      post.score--;
+    } else {
+      post.downvoteCount--;
+      post.score++;
+    }
+
+    userVote = null;
+  }
+
+  // ---------------------------------------------------------
+  // Case 3: User switched vote → update existing vote
+  // ---------------------------------------------------------
+  else {
+    existingVote.value = direction;
+    await existingVote.save();
+
+    if (direction === 1) {
+      post.downvoteCount--;
+      post.upvoteCount++;
+      post.score += 2;
+    } else {
+      post.upvoteCount--;
+      post.downvoteCount++;
+      post.score -= 2;
+    }
+
+    userVote = direction;
+  }
+
+  await post.save();
+
+  return {
+    score: post.score,
+    upvoteCount: post.upvoteCount,
+    downvoteCount: post.downvoteCount,
+    userVote,
+  };
+}
+
 module.exports = {
   createPost,
   getPostById,
@@ -245,4 +337,5 @@ module.exports = {
   removePostByCommunity,
   getPostsByAuthorId,
   getPostsByCommunityId,
+  votePost,
 };
