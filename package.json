@@ -6,6 +6,7 @@
   "scripts": {
     "start": "NODE_ENV=production LOG_PRETTY=true nodemon src/server.js",
     "dev": "NODE_ENV=development nodemon src/server.js",
+    "seed": "node src/seed/seed.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "jest --runInBand"
