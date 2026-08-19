@@ -1,3 +1,4 @@
+const env = require('../../config/env.config');
 const jwt = require('jsonwebtoken');
 
 function generateAccessToken({ sub, role, sid }) {
@@ -7,15 +8,15 @@ function generateAccessToken({ sub, role, sid }) {
       role,
       sid,
     },
-    process.env.SECRET_ACCESS_KEY,
+    env.SECRET_ACCESS_KEY,
     {
-      expiresIn: process.env.ACCESS_EXPIRY,
+      expiresIn: env.ACCESS_EXPIRY,
     },
   );
 }
 
 function verifyAccessToken(token) {
-  return jwt.verify(token, process.env.SECRET_ACCESS_KEY);
+  return jwt.verify(token, env.SECRET_ACCESS_KEY);
 }
 
 module.exports = {

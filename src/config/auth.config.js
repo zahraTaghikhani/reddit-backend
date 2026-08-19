@@ -1,3 +1,4 @@
+const env = require('./env.config');
 const ms = require('ms');
 
 const authConfig = {
@@ -8,7 +9,7 @@ const authConfig = {
 
   refreshCookie: {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/api/v1/auth',
     maxAge: 30 * 24 * 60 * 60 * 1000,

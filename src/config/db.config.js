@@ -1,17 +1,18 @@
+const env = require('../config/env.config');
 const mongoose = require('mongoose');
 const logger = require('../utils/logger');
 
 function getMongoUri() {
-  const env = process.env.NODE_ENV || 'development';
+  const environment = env.NODE_ENV;
 
   let uri;
 
-  if (env === 'test') {
-    uri = process.env.MONGO_URI_TEST;
-  } else if (env === 'production') {
-    uri = process.env.MONGO_URI_PROD;
+  if (environment === 'test') {
+    uri = env.MONGO_URI_TEST;
+  } else if (environment === 'production') {
+    uri = env.MONGO_URI_PROD;
   } else {
-    uri = process.env.MONGO_URI_DEV;
+    uri = env.MONGO_URI_DEV;
   }
 
   if (!uri) {
@@ -24,7 +25,7 @@ function getMongoUri() {
 async function connectDB() {
   const uri = getMongoUri();
 
-  if (process.env.NODE_ENV !== 'production') {
+  if (env.NODE_ENV !== 'production') {
     mongoose.set('debug', (collectionName, method, query, doc) => {
       logger.debug({
         msg: 'Mongoose Operation',

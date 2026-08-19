@@ -1,6 +1,7 @@
+const env = require('../config/env.config');
 const pino = require('pino');
 
-const isProd = process.env.NODE_ENV === 'production';
+const isProd = env.NODE_ENV === 'production';
 
 const transport = !isProd
   ? {
@@ -14,7 +15,7 @@ const transport = !isProd
   : undefined;
 
 const logger = pino({
-  level: process.env.LOG_LEVEL || 'info',
+  level: env.LOG_LEVEL || 'info',
   base: isProd ? { pid: process.pid, hostname: undefined } : undefined,
   transport,
 });
