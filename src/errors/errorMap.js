@@ -2,7 +2,7 @@ const HTTP_STATUS = require('../constants/statusCodes');
 const ERROR_CODES = require('./errorCodes');
 
 const errorMap = {
-  // Auth
+  // User / Auth
   [ERROR_CODES.INVALID_CREDENTIALS]: {
     statusCode: HTTP_STATUS.UNAUTHORIZED,
     message: 'Invalid credentials.',
@@ -63,9 +63,14 @@ const errorMap = {
     message: 'Your session has expired. Please sign in again.',
   },
 
-  [ERROR_CODES.USER_DELETED]: {
+  [ERROR_CODES.USER_INACTIVE]: {
     statusCode: HTTP_STATUS.CONFLICT,
-    message: 'User account has been deleted.',
+    message: 'User account is inactive.',
+  },
+
+  [ERROR_CODES.ACCOUNT_LOCKED]: {
+    statusCode: HTTP_STATUS.FORBIDDEN,
+    message: 'Your account is locked. Please try again later. ',
   },
 
   // Posts

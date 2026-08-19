@@ -1,4 +1,5 @@
 const AppError = require('../../errors/AppError');
+const ERROR_CODES = require('../../errors/errorCodes');
 
 const authConfig = require('../../config/auth.config');
 
