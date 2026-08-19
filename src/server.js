@@ -1,4 +1,4 @@
-require('dotenv').config();
+const env = require('./config/env.config');
 
 const http = require('http');
 
@@ -9,11 +9,7 @@ const logger = require('./utils/logger');
 const server = http.createServer(app);
 
 async function startServer() {
-  const PORT = Number(process.env.PORT);
-
-  if (!PORT) {
-    throw new Error('PORT is not defined');
-  }
+  const PORT = env.PORT;
 
   await connectDB();
 
