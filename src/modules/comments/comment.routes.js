@@ -16,7 +16,7 @@ router.post(
   '/:commentId/replies',
   authenticate,
   sanitizeBody,
-  validate(commentSchemas.createReplySchema),
+  validate({ body: commentSchemas.createReplySchema }),
   commentController.createReply,
 );
 
@@ -32,7 +32,7 @@ router.patch(
   authenticate,
   authorizeResourceAccess(Comment, 'authorId'),
   sanitizeBody,
-  validate(commentSchemas.updateCommentSchema),
+  validate({ body: commentSchemas.updateCommentSchema }),
   commentController.updateComment,
 );
 

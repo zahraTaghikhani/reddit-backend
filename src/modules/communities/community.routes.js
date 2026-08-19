@@ -16,7 +16,7 @@ router.post(
   '/',
   authenticate,
   sanitizeBody,
-  validate(communitySchemas.createCommunitySchema),
+  validate({ body: communitySchemas.createCommunitySchema }),
   communityController.createCommunity,
 );
 
@@ -35,7 +35,7 @@ router.patch(
   authenticate,
   authorizeResourceAccess(Community, 'createdBy', 'name', 'nameKey'),
   sanitizeBody,
-  validate(communitySchemas.updateCommunitySchema),
+  validate({ body: communitySchemas.updateCommunitySchema }),
   communityController.updateCommunity,
 );
 

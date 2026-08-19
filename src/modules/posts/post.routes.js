@@ -18,7 +18,7 @@ router.post(
   '/',
   authenticate,
   sanitizeBody,
-  validate(postSchemas.createPostSchema),
+  validate({ body: postSchemas.createPostSchema }),
   postController.createPost,
 );
 
@@ -26,7 +26,7 @@ router.post(
   '/:postId/comments',
   authenticate,
   sanitizeBody,
-  validate(commentSchemas.createCommentSchema),
+  validate({ body: commentSchemas.createCommentSchema }),
   commentController.createComment,
 );
 
@@ -42,7 +42,7 @@ router.patch(
   authenticate,
   authorizeResourceAccess(Post, 'authorId'),
   sanitizeBody,
-  validate(postSchemas.updatePostSchema),
+  validate({ body: postSchemas.updatePostSchema }),
   postController.updatePost,
 );
 

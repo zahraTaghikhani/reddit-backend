@@ -13,14 +13,14 @@ const sanitizeBody = require('../../middlewares/sanitizeBody.middleware');
 router.post(
   '/register',
   sanitizeBody,
-  validate(authSchemas.registerSchema),
+  validate({ body: authSchemas.registerSchema }),
   authController.register,
 );
 
 router.post(
   '/login',
   sanitizeBody,
-  validate(authSchemas.loginSchema),
+  validate({ body: authSchemas.loginSchema }),
   authController.login,
 );
 
@@ -33,7 +33,7 @@ router.post(
   '/change-password',
   authenticate,
   sanitizeBody,
-  validate(authSchemas.changePasswordSchema),
+  validate({ body: authSchemas.changePasswordSchema }),
   authController.changePassword,
 );
 

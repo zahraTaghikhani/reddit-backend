@@ -16,7 +16,7 @@ router.post(
   authenticate,
   authorizeRoles('admin'),
   sanitizeBody,
-  validate(userSchemas.createUserSchema),
+  validate({ body: userSchemas.createUserSchema }),
   userControllers.createUser,
 );
 
@@ -30,7 +30,7 @@ router.patch(
   '/me',
   authenticate,
   sanitizeBody,
-  validate(userSchemas.updateProfileSchema),
+  validate({ body: userSchemas.updateProfileSchema }),
   userControllers.updateProfile,
 );
 
@@ -56,7 +56,7 @@ router.patch(
   authenticate,
   authorizeRoles('admin'),
   sanitizeBody,
-  validate(userSchemas.changeUserPasswordSchema),
+  validate({ body: userSchemas.changeUserPasswordSchema }),
   userControllers.changeUserPassword,
 );
 
@@ -65,7 +65,7 @@ router.patch(
   authenticate,
   authorizeRoles('admin'),
   sanitizeBody,
-  validate(userSchemas.updateUserSchema),
+  validate({ body: userSchemas.updateUserSchema }),
   userControllers.updateUser,
 );
 

@@ -1,26 +1,29 @@
 const AppError = require('../errors/AppError');
 const ERROR_CODES = require('../errors/errorCodes');
 
-function validate(schema) {
+const validate = (schemas) => {
   return (req, res, next) => {
-    try {
-      req.body = schema.parse(req.body);
-      next();
-    } catch (err) {
-      if (err.name === 'ZodError') {
-        const firstError = err.errors[0];
+    for (const source of ['body', 'query', 'params', 'headers']) {
+      const schema = schemas[source];
 
-        const message =
-          firstError.code === 'unrecognized_keys'
-            ? `Unexpected field(s): ${firstError.keys.join(', ')}`
-            : firstError.message;
+      if (!schema) continue;
 
-        return next(new AppError(ERROR_CODES.VALIDATION_FAILED, message));
+      const result = schema.safeParse(req[source]);
+
+      if (!result.success) {
+        const details = result.error.issues.map((issue) => ({
+          path: issue.path.join('.'),
+          message: issue.message,
+        }));
+
+        return next(new AppError(ERROR_CODES.VALIDATION_FAILED, null, details));
       }
 
-      next(err);
+      req[source] = result.data;
     }
+
+    next();
   };
-}
+};
 
 module.exports = validate;
