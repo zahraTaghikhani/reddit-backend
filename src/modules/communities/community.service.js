@@ -21,15 +21,12 @@ const toPostResponse = require('../posts/post.mapper');
 async function createCommunity({ createdBy, name, description, banner }) {
   const user = await findActiveUserById(createdBy);
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   const existingCommunity = await findCommunityByName(name);
   if (existingCommunity) {
-    throw new AppError(
-      ERROR_CODES.COMMUNITY_ALREADY_EXISTS,
-      'Community already exists',
-    );
+    throw new AppError(ERROR_CODES.COMMUNITY_ALREADY_EXISTS);
   }
 
   const nameKey = normalizeName(name);
@@ -49,7 +46,7 @@ async function getCommunityPage({ communityName, page = 1, limit = 10 }) {
   const community = await findCommunityByName(communityName);
 
   if (!community) {
-    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND);
   }
 
   const posts = await Post.find({
@@ -72,7 +69,7 @@ async function getCommunityByName(name) {
   const community = await findCommunityByName(name);
 
   if (!community) {
-    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND);
   }
 
   return toCommunityResponse(community);
@@ -97,7 +94,7 @@ async function getCommunitiesFeed({ feedType, page = 1, limit = 10 }) {
       break;
 
     default:
-      throw new AppError(ERROR_CODES.INVALID_FEED_TYPE, 'Invalid feed type');
+      throw new AppError(ERROR_CODES.INVALID_FEED_TYPE);
   }
 
   const communities = await Community.find({ status: 'active' })
@@ -111,10 +108,7 @@ async function getCommunitiesFeed({ feedType, page = 1, limit = 10 }) {
 
 async function updateCommunity(community, { description, banner }) {
   if (community.status === 'archived') {
-    throw new AppError(
-      ERROR_CODES.COMMUNITY_INACTIVE,
-      'Community is not available',
-    );
+    throw new AppError(ERROR_CODES.COMMUNITY_INACTIVE);
   }
 
   let hasChanges = false;
@@ -141,10 +135,7 @@ async function updateCommunity(community, { description, banner }) {
 
 async function archiveCommunity(community) {
   if (community.status === 'archived') {
-    throw new AppError(
-      ERROR_CODES.COMMUNITY_INACTIVE,
-      'Community is not available',
-    );
+    throw new AppError(ERROR_CODES.COMMUNITY_INACTIVE);
   }
 
   community.status = 'archived';
@@ -156,12 +147,12 @@ async function archiveCommunity(community) {
 async function joinCommunity({ userId, communityName }) {
   const user = await findActiveUserById(userId);
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   const community = await findActiveCommunityByName(communityName);
   if (!community) {
-    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND);
   }
 
   // Prevent duplicate membership
@@ -171,10 +162,7 @@ async function joinCommunity({ userId, communityName }) {
   }).lean();
 
   if (existingMembership) {
-    throw new AppError(
-      ERROR_CODES.COMMUNITY_ALREADY_JOINED,
-      'Already joined community',
-    );
+    throw new AppError(ERROR_CODES.COMMUNITY_ALREADY_JOINED);
   }
 
   await CommunityMembership.create({
@@ -201,13 +189,13 @@ async function joinCommunity({ userId, communityName }) {
 async function leaveCommunity({ userId, communityName }) {
   const user = await findActiveUserById(userId);
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   const community = await findCommunityByName(communityName);
 
   if (!community) {
-    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND);
   }
 
   const existingMembership = await CommunityMembership.findOne({
@@ -217,10 +205,7 @@ async function leaveCommunity({ userId, communityName }) {
 
   // Can't leave if not a member
   if (!existingMembership) {
-    throw new AppError(
-      ERROR_CODES.COMMUNITY_NOT_JOINED,
-      'You are not a member',
-    );
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_JOINED);
   }
 
   await CommunityMembership.deleteOne({
@@ -247,11 +232,7 @@ async function getCommunityMembers({ communityName, page = 1, limit = 10 }) {
   const community = await findCommunityByName(communityName);
 
   if (!community) {
-    throw new AppError(
-      ERROR_CODES.COMMUNITY_NOT_FOUND,
-
-      'Community not found',
-    );
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND);
   }
 
   const skip = (page - 1) * limit;

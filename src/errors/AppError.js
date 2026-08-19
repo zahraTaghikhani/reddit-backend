@@ -1,11 +1,14 @@
-const errorMap = require('./errorMap');
+const ERROR_MAP = require('./errorMap');
 
 class AppError extends Error {
-  constructor(errorCode, message) {
-    super(message);
+  constructor(code, messageOverride = null, details = null) {
+    const errorDefinition = ERROR_MAP[code];
 
-    this.errorCode = errorCode;
-    this.statusCode = errorMap[errorCode];
+    super(messageOverride || errorDefinition.message);
+
+    this.code = code;
+    this.statusCode = errorDefinition.statusCode;
+    this.details = details;
 
     Error.captureStackTrace(this, this.constructor);
   }

@@ -47,7 +47,7 @@ async function createUser({
   if (existingUser) {
     throw new AppError(
       ERROR_CODES.USER_ALREADY_EXISTS,
-      'Username already taken',
+      'A user with this username already exists.',
     );
   }
 
@@ -69,7 +69,7 @@ async function getUserByUsername(username) {
   const user = await findUserByUsername(username);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   return toSafeUser(user);
@@ -79,7 +79,7 @@ async function getUserPage({ username, page = 1, limit = 10 }) {
   const user = await findUserByUsername(username);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   const skip = (page - 1) * limit;
@@ -104,11 +104,11 @@ async function updateUser({ username, updates = {} }) {
   const user = await findUserByUsername(username);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   if (user.status === 'inactive') {
-    throw new AppError(ERROR_CODES.USER_INACTIVE, 'User is inactive');
+    throw new AppError(ERROR_CODES.USER_INACTIVE);
   }
 
   let hasChanges = false;
@@ -123,7 +123,7 @@ async function updateUser({ username, updates = {} }) {
   }
 
   if (!hasChanges) {
-    throw new AppError(ERROR_CODES.NO_CHANGES_DETECTED, 'No changes detected');
+    throw new AppError(ERROR_CODES.NO_CHANGES_DETECTED);
   }
 
   await user.save();
@@ -135,7 +135,7 @@ async function updateProfile(userId, updates = {}) {
   const user = await findActiveUserById(userId);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
   let hasChanges = false;
   const allowedFields = ['displayName', 'bio', 'avatarUrl'];
@@ -148,7 +148,7 @@ async function updateProfile(userId, updates = {}) {
   }
 
   if (!hasChanges) {
-    throw new AppError(ERROR_CODES.NO_CHANGES_DETECTED, 'No changes detected');
+    throw new AppError(ERROR_CODES.NO_CHANGES_DETECTED);
   }
 
   await user.save();
@@ -160,7 +160,7 @@ async function getUserById(userId) {
   const user = await findActiveUserById(userId);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   return toSafeUser(user);
@@ -170,11 +170,11 @@ async function deleteUser(username) {
   const user = await findUserByUsername(username);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   if (user.status === 'inactive') {
-    throw new AppError(ERROR_CODES.USER_INACTIVE, 'User is inactive');
+    throw new AppError(ERROR_CODES.USER_INACTIVE);
   }
 
   user.deactivatedAt = new Date();
@@ -189,11 +189,11 @@ async function changeUserPassword({ username, newPassword }) {
   const user = await findUserByUsername(username);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   if (user.status === 'inactive') {
-    throw new AppError(ERROR_CODES.USER_INACTIVE, 'User is inactive');
+    throw new AppError(ERROR_CODES.USER_INACTIVE);
   }
 
   user.passwordHash = await bcryptUtil.hashData(newPassword);
@@ -208,7 +208,7 @@ async function deleteAccount(userId) {
   const user = await findActiveUserById(userId);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   await Session.deleteMany({ userId });
@@ -224,7 +224,7 @@ async function deleteAccount(userId) {
 async function getUserJoinedCommunities({ userId, page = 1, limit = 10 }) {
   const user = await findUserById(userId);
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   return fetchJoinedCommunities(userId, page, limit);
@@ -233,7 +233,7 @@ async function getUserJoinedCommunities({ userId, page = 1, limit = 10 }) {
 async function getMyJoinedCommunities({ userId, page = 1, limit = 10 }) {
   const user = await findActiveUserById(userId);
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   return fetchJoinedCommunities(userId, page, limit);

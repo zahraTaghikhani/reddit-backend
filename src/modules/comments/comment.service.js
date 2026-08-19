@@ -14,13 +14,13 @@ const { findActiveCommunityById } = require('../communities/community.query');
 async function createComment({ authorId, postId, body }) {
   const author = await findActiveUserById(authorId);
   if (!author) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   // Can't comment under inactive posts
   const post = await findActivePostById(postId);
   if (!post) {
-    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND);
   }
 
   const comment = await Comment.create({
@@ -59,7 +59,7 @@ async function createComment({ authorId, postId, body }) {
 async function createReply({ authorId, parentCommentId, body }) {
   const author = await findActiveUserById(authorId);
   if (!author) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   // Can't reply inactive comments
@@ -68,13 +68,13 @@ async function createReply({ authorId, parentCommentId, body }) {
     status: 'active',
   }).lean();
   if (!parentComment) {
-    throw new AppError(ERROR_CODES.COMMENT_NOT_FOUND, 'Comment not found');
+    throw new AppError(ERROR_CODES.COMMENT_NOT_FOUND);
   }
 
   // Can't reply under inactive posts
   const post = await findActivePostById(parentComment.postId);
   if (!post) {
-    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND);
   }
 
   const reply = await Comment.create({
@@ -121,7 +121,7 @@ async function getPostComments({ postId, page = 1, limit = 10 }) {
   // Find any post
   const post = await findPostById(postId);
   if (!post) {
-    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND);
   }
 
   const skip = (page - 1) * limit;
@@ -140,7 +140,7 @@ async function getCommentReplies({ parentCommentId, page = 1, limit = 10 }) {
   // Find the comment (active/inactive)
   const parentComment = await Comment.findById(parentCommentId).lean();
   if (!parentComment) {
-    throw new AppError(ERROR_CODES.COMMENT_NOT_FOUND, 'Comment not found');
+    throw new AppError(ERROR_CODES.COMMENT_NOT_FOUND);
   }
 
   const skip = (page - 1) * limit;
@@ -158,19 +158,16 @@ async function getCommentReplies({ parentCommentId, page = 1, limit = 10 }) {
 async function updateComment({ comment, authorId }, { body }) {
   const author = await findActiveUserById(authorId);
   if (!author) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   if (comment.status !== 'active') {
-    throw new AppError(
-      ERROR_CODES.COMMENT_NOT_MODIFIABLE,
-      'Comment cannot be modified',
-    );
+    throw new AppError(ERROR_CODES.COMMENT_NOT_MODIFIABLE);
   }
 
   const post = await findActivePostById(comment.postId);
   if (!post) {
-    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND);
   }
 
   // If there has been actually a change, update post's and comment's lastActivityAt and comment's edited at
@@ -201,20 +198,17 @@ async function updateComment({ comment, authorId }, { body }) {
 async function deleteComment({ comment, authorId }) {
   const author = await findActiveUserById(authorId);
   if (!author) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   if (comment.status !== 'active') {
-    throw new AppError(
-      ERROR_CODES.COMMENT_NOT_MODIFIABLE,
-      'Comment cannot be modified',
-    );
+    throw new AppError(ERROR_CODES.COMMENT_NOT_MODIFIABLE);
   }
 
   const post = await findActivePostById(comment.postId);
 
   if (!post) {
-    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND);
   }
 
   comment.status = 'deleted';
@@ -255,7 +249,7 @@ async function getCommentsFeed({ feedType, page = 1, limit = 10 }) {
       break;
 
     default:
-      throw new AppError(ERROR_CODES.INVALID_FEED_TYPE, 'Invalid feed type');
+      throw new AppError(ERROR_CODES.INVALID_FEED_TYPE);
   }
 
   const comments = await Comment.find({
@@ -274,19 +268,19 @@ async function voteComment({ voterId, commentId, direction }) {
   // Voter must be active
   const voter = await findActiveUserById(voterId);
   if (!voter) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   // Comment must be active
   const comment = await Comment.findOne({ _id: commentId, status: 'active' });
   if (!comment) {
-    throw new AppError(ERROR_CODES.COMMENT_NOT_FOUND, 'Comment not found');
+    throw new AppError(ERROR_CODES.COMMENT_NOT_FOUND);
   }
 
   // Post must be active
   const post = await findActivePostById(comment.postId);
   if (!post) {
-    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND);
   }
 
   // Check if the user has already voted on this comment

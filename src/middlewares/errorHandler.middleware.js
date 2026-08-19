@@ -1,58 +1,100 @@
 const AppError = require('../errors/AppError');
 const ERROR_CODES = require('../errors/errorCodes');
-const errorMap = require('../errors/errorMap');
+const ERROR_MAP = require('../errors/errorMap');
 
 function globalErrorHandler(err, req, res, next) {
-  if (err.name === 'CastError') {
-    err = new AppError(ERROR_CODES.INVALID_RESOURCE_ID, 'Invalid resource id');
-  }
-
-  if (!(err instanceof AppError)) {
-    req.log.error({
-      requestId: req.id,
-      err,
-    });
-
-    return res.status(500).json({
-      success: false,
-      data: null,
-      error: {
-        code: ERROR_CODES.INTERNAL_ERROR,
-        message: 'Internal server error',
+  // Normalize raw errors
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    req.log.warn(
+      {
+        requestId: req.id,
+        err,
       },
-    });
+      'Malformed JSON request',
+    );
+
+    err = new AppError(ERROR_CODES.VALIDATION_FAILED);
+  } else if (err.name === 'CastError') {
+    err = new AppError(ERROR_CODES.INVALID_RESOURCE_ID);
+  } else if (err.name === 'ValidationError') {
+    const details = Object.values(err.errors).map(({ path, message }) => ({
+      field: path,
+      message,
+    }));
+
+    err = new AppError(ERROR_CODES.VALIDATION_FAILED, null, details);
   }
 
-  if (!errorMap[err.errorCode]) {
-    req.log.error({
-      requestId: req.id,
-      errorCode: err.errorCode,
-      message: err.message,
-    });
+  // Unexpected programming/system error
+  if (!(err instanceof AppError)) {
+    req.log.error(
+      {
+        requestId: req.id,
+        err,
+      },
+      'Unexpected error',
+    );
 
-    return res.status(500).json({
+    const internalError = ERROR_MAP[ERROR_CODES.INTERNAL_SERVER_ERROR];
+
+    return res.status(internalError.statusCode).json({
       success: false,
       data: null,
       error: {
         code: ERROR_CODES.INTERNAL_SERVER_ERROR,
-        message: 'Internal server error',
+        message: internalError.message,
+        details: null,
       },
     });
   }
 
-  req.log.warn({
-    requestId: req.id,
-    statusCode: err.statusCode,
-    errorCode: err.errorCode,
-    message: err.message,
-  });
+  const errorDefinition = ERROR_MAP[err.code];
 
-  return res.status(err.statusCode).json({
+  // Unknown application error code
+  if (!errorDefinition) {
+    req.log.error(
+      {
+        requestId: req.id,
+        statusCode: err.statusCode,
+        code: err.code,
+        message: err.message,
+        details: err.details,
+      },
+      'Unknown application error',
+    );
+
+    const internalError = ERROR_MAP[ERROR_CODES.INTERNAL_SERVER_ERROR];
+
+    return res.status(internalError.statusCode).json({
+      success: false,
+      data: null,
+      error: {
+        code: ERROR_CODES.INTERNAL_SERVER_ERROR,
+        message: internalError.message,
+        details: null,
+      },
+    });
+  }
+
+  // Expected application error
+  req.log.warn(
+    {
+      requestId: req.id,
+      statusCode: errorDefinition.statusCode,
+      code: err.code,
+      message: err.message,
+      details: err.details,
+    },
+    'Application error',
+  );
+
+  return res.status(errorDefinition.statusCode).json({
     success: false,
     data: null,
     error: {
-      code: err.errorCode,
+      code: err.code,
       message: err.message,
+      details: err.details,
     },
   });
 }

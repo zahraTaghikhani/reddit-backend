@@ -19,16 +19,13 @@ const toPostResponse = require('./post.mapper');
 async function createPost({ authorId, title, body, communityId }) {
   const author = await findActiveUserById(authorId);
   if (!author) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   const communityExists = await findActiveCommunityById(communityId);
 
   if (!communityExists) {
-    throw new AppError(
-      ERROR_CODES.COMMUNITY_NOT_FOUND,
-      'Community does not exist',
-    );
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND);
   }
   const slug = generatePostSlug(title);
 
@@ -64,7 +61,7 @@ async function getPostById(id) {
     .lean();
 
   if (!post) {
-    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND);
   }
 
   return toPostResponse(post);
@@ -89,7 +86,7 @@ async function getPostsFeed({ feedType, page = 1, limit = 10 }) {
       break;
 
     default:
-      throw new AppError(ERROR_CODES.INVALID_FEED_TYPE, 'Invalid feed type');
+      throw new AppError(ERROR_CODES.INVALID_FEED_TYPE);
   }
 
   const posts = await Post.find({
@@ -107,10 +104,7 @@ async function getPostsFeed({ feedType, page = 1, limit = 10 }) {
 
 async function updatePost(post, { title, body }) {
   if (post.status !== 'active') {
-    throw new AppError(
-      ERROR_CODES.POST_NOT_MODIFIABLE,
-      'Post cannot be modified',
-    );
+    throw new AppError(ERROR_CODES.POST_NOT_MODIFIABLE);
   }
 
   let hasChanges = false;
@@ -149,10 +143,7 @@ async function updatePost(post, { title, body }) {
 
 async function deletePostByAuthor(post) {
   if (post.status !== 'active') {
-    throw new AppError(
-      ERROR_CODES.POST_NOT_MODIFIABLE,
-      'Post cannot be modified',
-    );
+    throw new AppError(ERROR_CODES.POST_NOT_MODIFIABLE);
   }
 
   post.status = 'deleted';
@@ -174,22 +165,19 @@ async function removePostByCommunity({ postId, actorId }) {
   const post = await findPostById(postId);
 
   if (!post) {
-    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND);
   }
 
   // Can't remove an 'inactive' community
   if (post.status !== 'active') {
-    throw new AppError(
-      ERROR_CODES.POST_NOT_MODIFIABLE,
-      'Post cannot be modified',
-    );
+    throw new AppError(ERROR_CODES.POST_NOT_MODIFIABLE);
   }
 
   // Post can be also deleted from an archived community
   const community = await findCommunityById(post.communityId);
 
   if (!community) {
-    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND, 'Community not found');
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND);
   }
 
   const isCommunityOwner = community.createdBy.toString() === actorId;
@@ -241,13 +229,13 @@ async function votePost({ voterId, postId, direction }) {
   // Voter must be active
   const voter = await findActiveUserById(voterId);
   if (!voter) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   // Post must be active
   const post = await findActivePostById(postId);
   if (!post) {
-    throw new AppError(ERROR_CODES.POST_NOT_FOUND, 'Post not found');
+    throw new AppError(ERROR_CODES.POST_NOT_FOUND);
   }
 
   // Check if the user has already voted on this post

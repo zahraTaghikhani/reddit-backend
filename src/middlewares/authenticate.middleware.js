@@ -14,9 +14,7 @@ const authMiddleware = async (req, res, next) => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return next(
-        new AppError(ERROR_CODES.AUTH_REQUIRED, 'Authentication required'),
-      );
+      return next(new AppError(ERROR_CODES.AUTH_REQUIRED));
     }
 
     const token = authHeader.split(' ')[1];
@@ -27,9 +25,7 @@ const authMiddleware = async (req, res, next) => {
         ip: req.ip,
       });
 
-      return next(
-        new AppError(ERROR_CODES.TOKEN_INVALID, 'Invalid access token'),
-      );
+      return next(new AppError(ERROR_CODES.TOKEN_INVALID));
     }
 
     const decoded = jwtUtil.verifyAccessToken(token);
@@ -43,9 +39,7 @@ const authMiddleware = async (req, res, next) => {
         sid: decoded?.sid,
       });
 
-      return next(
-        new AppError(ERROR_CODES.TOKEN_INVALID, 'Invalid access token'),
-      );
+      return next(new AppError(ERROR_CODES.TOKEN_INVALID));
     }
 
     const session = await Session.findOne({
@@ -62,9 +56,7 @@ const authMiddleware = async (req, res, next) => {
         reason: 'missing',
       });
 
-      return next(
-        new AppError(ERROR_CODES.SESSION_NOT_FOUND, 'Session not found'),
-      );
+      return next(new AppError(ERROR_CODES.SESSION_NOT_FOUND));
     }
 
     if (session.expiresAt && session.expiresAt.getTime() <= Date.now()) {
@@ -74,7 +66,7 @@ const authMiddleware = async (req, res, next) => {
         expiresAt: session.expiresAt,
       });
 
-      return next(new AppError(ERROR_CODES.SESSION_EXPIRED, 'Session expired'));
+      return next(new AppError(ERROR_CODES.SESSION_EXPIRED));
     }
 
     const user = await findUserById(userId);
@@ -85,7 +77,12 @@ const authMiddleware = async (req, res, next) => {
         sessionId,
       });
 
-      return next(new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found'));
+      return next(
+        new AppError(
+          ERROR_CODES.USER_NOT_FOUND,
+          'Your account is no longer available.',
+        ),
+      );
     }
 
     req.user = {
@@ -103,20 +100,14 @@ const authMiddleware = async (req, res, next) => {
     });
 
     if (err.name === 'TokenExpiredError') {
-      return next(
-        new AppError(ERROR_CODES.TOKEN_EXPIRED, 'Access token expired'),
-      );
+      return next(new AppError(ERROR_CODES.TOKEN_EXPIRED));
     }
 
     if (err.name === 'JsonWebTokenError') {
-      return next(
-        new AppError(ERROR_CODES.TOKEN_INVALID, 'Invalid access token'),
-      );
+      return next(new AppError(ERROR_CODES.TOKEN_INVALID));
     }
 
-    return next(
-      new AppError(ERROR_CODES.AUTH_REQUIRED, 'Authentication required'),
-    );
+    return next(new AppError(ERROR_CODES.AUTH_REQUIRED));
   }
 };
 

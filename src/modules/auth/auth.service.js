@@ -24,7 +24,7 @@ async function register({ username, password, displayName, bio, avatarUrl }) {
   if (existingUser) {
     throw new AppError(
       ERROR_CODES.USER_ALREADY_EXISTS,
-      'Username already taken',
+      'Username is already taken',
     );
   }
 
@@ -68,7 +68,7 @@ async function login({ username, password }) {
   const user = await findActiveUserByUsername(username);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.INVALID_CREDENTIALS, 'Invalid credentials');
+    throw new AppError(ERROR_CODES.INVALID_CREDENTIALS);
   }
 
   authUtil.checkAccountLock(user);
@@ -77,7 +77,7 @@ async function login({ username, password }) {
 
   if (!isPasswordValid) {
     await authUtil.registerFailedLogin(user);
-    throw new AppError(ERROR_CODES.INVALID_CREDENTIALS, 'Invalid credentials');
+    throw new AppError(ERROR_CODES.INVALID_CREDENTIALS);
   }
 
   authUtil.resetLoginAttempts(user);
@@ -112,7 +112,7 @@ async function login({ username, password }) {
 
 const refreshSession = async (refreshToken) => {
   if (!refreshToken) {
-    throw new AppError(ERROR_CODES.SESSION_REQUIRED, 'Session is required');
+    throw new AppError(ERROR_CODES.SESSION_REQUIRED);
   }
 
   const incomingHash = cryptoUtil.hashToken(refreshToken);
@@ -149,7 +149,7 @@ const refreshSession = async (refreshToken) => {
     if (expiredSession) {
       await expiredSession.deleteOne();
 
-      throw new AppError(ERROR_CODES.SESSION_EXPIRED, 'Session expired');
+      throw new AppError(ERROR_CODES.SESSION_EXPIRED);
     }
 
     // Reuse detection
@@ -160,22 +160,16 @@ const refreshSession = async (refreshToken) => {
     if (reusedSession) {
       await Session.deleteMany({ userId: reusedSession.userId });
 
-      throw new AppError(
-        ERROR_CODES.SESSION_REUSE,
-        'Session reuse detected. All sessions revoked.',
-      );
+      throw new AppError(ERROR_CODES.SESSION_REUSE);
     }
 
-    throw new AppError(
-      ERROR_CODES.SESSION_NOT_FOUND,
-      'Session not found or invalid',
-    );
+    throw new AppError(ERROR_CODES.SESSION_NOT_FOUND);
   }
 
   const user = await findActiveUserById(session.userId);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   const accessToken = jwtUtil.generateAccessToken({
@@ -200,7 +194,7 @@ async function logout(refreshToken) {
 async function logoutAll(userId) {
   const user = await findActiveUserById(userId);
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   await Session.deleteMany({ userId });
@@ -211,25 +205,19 @@ async function logoutAll(userId) {
 async function changePassword({ userId, currentPassword, newPassword }) {
   const user = await findActiveUserById(userId);
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User does not exist');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   const isPasswordValid = await user.isValidPassword(currentPassword);
 
   if (!isPasswordValid) {
-    throw new AppError(
-      ERROR_CODES.INVALID_CURRENT_PASSWORD,
-      'Current password is invalid',
-    );
+    throw new AppError(ERROR_CODES.INVALID_CURRENT_PASSWORD);
   }
 
   const isSamePassword = await user.isValidPassword(newPassword);
 
   if (isSamePassword) {
-    throw new AppError(
-      ERROR_CODES.PASSWORD_SAME_AS_CURRENT,
-      'New password must be different',
-    );
+    throw new AppError(ERROR_CODES.PASSWORD_SAME_AS_CURRENT);
   }
 
   const newHash = await bcryptUtil.hashData(newPassword, 12);

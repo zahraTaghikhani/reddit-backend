@@ -13,20 +13,17 @@ const ERROR_CODES = require('../../errors/errorCodes');
 async function followUser({ followerId, followingUsername }) {
   const follower = await findActiveUserById(followerId);
   if (!follower) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   const followingUser = await findActiveUserByUsername(followingUsername);
   if (!followingUser) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   // Can't follow yourself
   if (followerId.toString() === followingUser._id.toString()) {
-    throw new AppError(
-      ERROR_CODES.CANNOT_FOLLOW_YOURSELF,
-      'You cannot follow yourself',
-    );
+    throw new AppError(ERROR_CODES.CANNOT_FOLLOW_YOURSELF);
   }
 
   // Already following the user
@@ -36,10 +33,7 @@ async function followUser({ followerId, followingUsername }) {
   }).lean();
 
   if (alreadyFollowing) {
-    throw new AppError(
-      ERROR_CODES.USER_ALREADY_FOLLOWED,
-      'You are already following this user',
-    );
+    throw new AppError(ERROR_CODES.USER_ALREADY_FOLLOWED);
   }
 
   await Follow.create({
@@ -60,12 +54,12 @@ async function followUser({ followerId, followingUsername }) {
 async function unfollowUser({ followerId, followingUsername }) {
   const follower = await findActiveUserById(followerId);
   if (!follower) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   const followingUser = await findActiveUserByUsername(followingUsername);
   if (!followingUser) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   // Not following the user
@@ -75,10 +69,7 @@ async function unfollowUser({ followerId, followingUsername }) {
   }).lean();
 
   if (!existingFollow) {
-    throw new AppError(
-      ERROR_CODES.USER_NOT_FOLLOWED,
-      'You are not following this user',
-    );
+    throw new AppError(ERROR_CODES.USER_NOT_FOLLOWED);
   }
 
   await Follow.deleteOne({
@@ -100,7 +91,7 @@ async function getUserFollowers({ username, page = 1, limit = 10 }) {
   const user = await findActiveUserByUsername(username);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   const skip = (page - 1) * limit;
@@ -121,7 +112,7 @@ async function getUserFollowings({ username, page = 1, limit = 10 }) {
   const user = await findActiveUserByUsername(username);
 
   if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND, 'User not found');
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
   const skip = (page - 1) * limit;
