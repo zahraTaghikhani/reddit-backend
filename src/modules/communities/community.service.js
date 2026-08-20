@@ -43,7 +43,7 @@ async function createCommunity({ createdBy, name, description, banner }) {
 }
 
 async function getCommunityByName(name) {
-  const community = await findCommunityByName(name);
+  const community = await findActiveCommunityByName(name);
 
   if (!community) {
     throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND);
@@ -53,7 +53,7 @@ async function getCommunityByName(name) {
 }
 
 async function getCommunityPosts({ communityName, page = 1, limit = 10 }) {
-  const community = await findCommunityByName(communityName);
+  const community = await findActiveCommunityByName(communityName);
 
   if (!community) {
     throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND);
