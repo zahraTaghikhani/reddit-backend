@@ -67,7 +67,7 @@ async function createUser({
 }
 
 async function getUserByUsername(username) {
-  const user = await findUserByUsername(username);
+  const user = await findActiveUserByUsername(username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND);
