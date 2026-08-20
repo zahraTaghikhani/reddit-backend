@@ -24,6 +24,8 @@ router.post('/:name/join', authenticate, communityController.joinCommunity);
 
 router.delete('/:name/join', authenticate, communityController.leaveCommunity);
 
+router.get('/:name', communityController.getCommunityByName);
+
 router.get('/:name', communityController.getCommunityPage);
 
 router.get('/', communityController.getCommunitiesFeed);
