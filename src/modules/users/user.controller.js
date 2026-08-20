@@ -39,6 +39,19 @@ async function getUserPage(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { user, posts });
 }
 
+async function getUserPosts(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+
+  const posts = await userService.getUserPosts({
+    username: req.params.username,
+    page,
+    limit,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, { posts });
+}
+
 async function getUserByUsername(req, res) {
   const user = await userService.getUserByUsername(req.params.username);
 
@@ -115,7 +128,7 @@ async function getUserJoinedCommunities(req, res) {
 
 module.exports = {
   createUser: asyncHandler(createUser),
-  getUserPage: asyncHandler(getUserPage),
+  getUserPosts: asyncHandler(getUserPosts),
   getUserByUsername: asyncHandler(getUserByUsername),
   getMe: asyncHandler(getMe),
   updateUser: asyncHandler(updateUser),

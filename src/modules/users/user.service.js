@@ -15,6 +15,7 @@ const {
   findActiveUserById,
   findUserByUsername,
   findUserById,
+  findActiveUserByUsername,
 } = require('./user.query');
 
 const AppError = require('../../errors/AppError');
@@ -73,6 +74,26 @@ async function getUserByUsername(username) {
   }
 
   return toSafeUser(user);
+}
+
+async function getUserPosts({ username, page = 1, limit = 10 }) {
+  const user = await findActiveUserByUsername(username);
+
+  if (!user) {
+    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
+  }
+  const authorId = user._id;
+
+  const skip = (page - 1) * limit;
+
+  const posts = await Post.find({ authorId, status: 'active' })
+    .populate('communityId', '_id name banner')
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+  return posts.map(toPostResponse);
 }
 
 async function getUserPage({ username, page = 1, limit = 10 }) {
@@ -243,6 +264,7 @@ module.exports = {
   createUser,
   getUserByUsername,
   getUserPage,
+  getUserPosts,
   getUserById,
   updateUser,
   updateProfile,

@@ -44,6 +44,8 @@ router.delete('/me', authenticate, userControllers.deleteAccount);
 // Public user resources
 router.get('/:username', userControllers.getUserByUsername);
 
+router.get('/:username/posts', userControllers.getUserPosts);
+
 router.get('/:username/communities', userControllers.getUserJoinedCommunities);
 
 router.get('/:username/followers', followController.getUserFollowers);
