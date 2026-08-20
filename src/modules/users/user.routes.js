@@ -1,16 +1,18 @@
 const express = require('express');
-const userControllers = require('./user.controller');
-const followController = require('../follows/follow.controller');
 
 const router = express.Router();
+
+const userControllers = require('./user.controller');
+const followController = require('../follows/follow.controller');
 
 const authenticate = require('../../middlewares/authenticate.middleware');
 const authorizeRoles = require('../../middlewares/authorizeRoles.middleware');
 const sanitizeBody = require('../../middlewares/sanitizeBody.middleware');
-
 const validate = require('../../middlewares/validate.middleware');
+
 const userSchemas = require('./user.validation');
 
+// User creation
 router.post(
   '/',
   authenticate,
@@ -19,9 +21,6 @@ router.post(
   validate({ body: userSchemas.createUserSchema }),
   userControllers.createUser,
 );
-
-router.post('/:username/follow', authenticate, followController.followUser);
-router.delete('/:username/follow', authenticate, followController.unfollowUser);
 
 // Current user
 router.get('/me', authenticate, userControllers.getMe);
@@ -42,13 +41,18 @@ router.get(
 
 router.delete('/me', authenticate, userControllers.deleteAccount);
 
-// User public resources
+// Public user resources
+router.get('/:username', userControllers.getUserByUsername);
+
 router.get('/:username/communities', userControllers.getUserJoinedCommunities);
 
-router.get('/:username', userControllers.getUserPage);
-
 router.get('/:username/followers', followController.getUserFollowers);
+
 router.get('/:username/followings', followController.getUserFollowings);
+
+router.post('/:username/follow', authenticate, followController.followUser);
+
+router.delete('/:username/follow', authenticate, followController.unfollowUser);
 
 // Admin actions
 router.patch(

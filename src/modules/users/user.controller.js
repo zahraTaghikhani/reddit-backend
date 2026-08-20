@@ -39,6 +39,12 @@ async function getUserPage(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { user, posts });
 }
 
+async function getUserByUsername(req, res) {
+  const user = await userService.getUserByUsername(req.params.username);
+
+  return sendSuccess(res, HTTP_STATUS.OK, { user });
+}
+
 async function getMe(req, res) {
   const user = await userService.getUserById(req.user.sub);
   return sendSuccess(res, HTTP_STATUS.OK, { user });
@@ -110,6 +116,7 @@ async function getUserJoinedCommunities(req, res) {
 module.exports = {
   createUser: asyncHandler(createUser),
   getUserPage: asyncHandler(getUserPage),
+  getUserByUsername: asyncHandler(getUserByUsername),
   getMe: asyncHandler(getMe),
   updateUser: asyncHandler(updateUser),
   updateProfile: asyncHandler(updateProfile),
