@@ -69,19 +69,6 @@ async function archiveCommunity(req, res) {
   });
 }
 
-async function getCommunityPage(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
-
-  const { community, posts } = await communityService.getCommunityPage({
-    communityName: req.params.name,
-    page,
-    limit,
-  });
-
-  return sendSuccess(res, HTTP_STATUS.OK, { community, posts });
-}
-
 async function joinCommunity(req, res) {
   const communityName = req.params.name;
   const userId = req.user.sub;
@@ -123,7 +110,6 @@ async function getCommunityMembers(req, res) {
 
 module.exports = {
   createCommunity: asyncHandler(createCommunity),
-  getCommunityPage: asyncHandler(getCommunityPage),
   getCommunityByName: asyncHandler(getCommunityByName),
   getCommunityPosts: asyncHandler(getCommunityPosts),
   getCommunitiesFeed: asyncHandler(getCommunitiesFeed),

@@ -30,8 +30,6 @@ router.get('/:name', communityController.getCommunityByName);
 
 router.get('/:name/posts', communityController.getCommunityPosts);
 
-router.get('/:name', communityController.getCommunityPage);
-
 router.get('/:name/members', communityController.getCommunityMembers);
 
 router.patch(
