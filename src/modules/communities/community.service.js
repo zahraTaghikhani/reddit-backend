@@ -75,6 +75,28 @@ async function getCommunityByName(name) {
   return toCommunityResponse(community);
 }
 
+async function getCommunityPosts({ communityName, page = 1, limit = 10 }) {
+  const community = await findCommunityByName(communityName);
+
+  if (!community) {
+    throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND);
+  }
+
+  const skip = (page - 1) * limit;
+
+  const posts = await Post.find({
+    communityId: community._id,
+    status: 'active',
+  })
+    .populate('authorId', '_id username avatarUrl status')
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+  return posts.map(toPostResponse);
+}
+
 async function getCommunitiesFeed({ feedType, page = 1, limit = 10 }) {
   const skip = (page - 1) * limit;
 
@@ -250,6 +272,7 @@ async function getCommunityMembers({ communityName, page = 1, limit = 10 }) {
 module.exports = {
   createCommunity,
   getCommunityByName,
+  getCommunityPosts,
   getCommunityPage,
   getCommunitiesFeed,
   updateCommunity,

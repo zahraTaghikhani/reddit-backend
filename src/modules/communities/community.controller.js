@@ -24,6 +24,19 @@ async function getCommunityByName(req, res) {
   return sendSuccess(res, HTTP_STATUS.OK, { community });
 }
 
+async function getCommunityPosts(req, res) {
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+
+  const posts = await communityService.getCommunityPosts({
+    communityName: req.params.name,
+    page,
+    limit,
+  });
+
+  return sendSuccess(res, HTTP_STATUS.OK, { posts });
+}
+
 async function getCommunitiesFeed(req, res) {
   const page = Number(req.query.page) || 1;
   const limit = Number(req.query.limit) || 10;
@@ -112,6 +125,7 @@ module.exports = {
   createCommunity: asyncHandler(createCommunity),
   getCommunityPage: asyncHandler(getCommunityPage),
   getCommunityByName: asyncHandler(getCommunityByName),
+  getCommunityPosts: asyncHandler(getCommunityPosts),
   getCommunitiesFeed: asyncHandler(getCommunitiesFeed),
   updateCommunity: asyncHandler(updateCommunity),
   archiveCommunity: asyncHandler(archiveCommunity),
