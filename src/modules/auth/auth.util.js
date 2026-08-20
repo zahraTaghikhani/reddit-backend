@@ -6,7 +6,7 @@ const authConfig = require('../../config/auth.config');
 function checkAccountLock(user) {
   if (user.lockUntil && user.lockUntil > Date.now()) {
     throw new AppError(
-      'ACCOUNT_LOCKED',
+      ERROR_CODES.ACCOUNT_LOCKED,
       'Account is temporarily locked due to too many failed login attempts.',
       429,
     );
