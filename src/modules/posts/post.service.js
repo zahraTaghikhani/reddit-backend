@@ -201,18 +201,6 @@ async function removePostByCommunity({ postId, actorId }) {
   });
 }
 
-async function getPostsByAuthorId(authorId, page = 1, limit = 10) {
-  const skip = (page - 1) * limit;
-
-  const posts = await Post.find({ authorId, status: 'active' })
-    .populate('communityId', '_id name banner')
-    .skip(skip)
-    .limit(limit)
-    .lean();
-
-  return posts.map(toPostResponse);
-}
-
 async function votePost({ voterId, postId, direction }) {
   // Voter must be active
   const voter = await findActiveUserById(voterId);
@@ -311,6 +299,5 @@ module.exports = {
   updatePost,
   deletePostByAuthor,
   removePostByCommunity,
-  getPostsByAuthorId,
   votePost,
 };

@@ -96,31 +96,6 @@ async function getUserPosts({ username, page = 1, limit = 10 }) {
   return posts.map(toPostResponse);
 }
 
-async function getUserPage({ username, page = 1, limit = 10 }) {
-  const user = await findUserByUsername(username);
-
-  if (!user) {
-    throw new AppError(ERROR_CODES.USER_NOT_FOUND);
-  }
-
-  const skip = (page - 1) * limit;
-
-  const posts = await Post.find({
-    authorId: user._id,
-    status: 'active',
-  })
-    .populate('communityId', '_id name banner')
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(limit)
-    .lean();
-
-  return {
-    user: toSafeUser(user),
-    posts: posts.map(toPostResponse),
-  };
-}
-
 async function updateUser({ username, updates = {} }) {
   const user = await findUserByUsername(username);
 
@@ -263,7 +238,6 @@ async function getMyJoinedCommunities({ userId, page = 1, limit = 10 }) {
 module.exports = {
   createUser,
   getUserByUsername,
-  getUserPage,
   getUserPosts,
   getUserById,
   updateUser,
