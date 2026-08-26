@@ -6,6 +6,9 @@ const Comment = require('./comment.model');
 const commentController = require('./comment.controller');
 
 const commentSchemas = require('./comment.validation');
+const {
+  cursorPaginationSchema,
+} = require('../../shared/validation/pagination.validation');
 
 const authenticate = require('../../middlewares/authenticate.middleware');
 const validate = require('../../middlewares/validate.middleware');
@@ -23,9 +26,17 @@ router.post(
 router.post('/:id/upvote', authenticate, commentController.upvoteComment);
 router.post('/:id/downvote', authenticate, commentController.downvoteComment);
 
-router.get('/', commentController.getCommentsFeed);
+router.get(
+  '/',
+  validate({ qurey: commentSchemas.commentsFeedSchema }),
+  commentController.getCommentsFeed,
+);
 
-router.get('/:commentId/replies', commentController.getCommentReplies);
+router.get(
+  '/:commentId/replies',
+  validate({ query: cursorPaginationSchema }),
+  commentController.getCommentReplies,
+);
 
 router.patch(
   '/:id',

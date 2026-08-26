@@ -26,26 +26,20 @@ async function createReply(req, res) {
 }
 
 async function getPostComments(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
-
-  const comments = await commentService.getPostComments({
+  const { comments, pagination } = await commentService.getPostComments({
     postId: req.params.postId,
-    page,
-    limit,
+    cursor: req.query.cursor,
+    limit: req.query.limit,
   });
 
-  return sendSuccess(res, HTTP_STATUS.OK, { comments });
+  return sendSuccess(res, HTTP_STATUS.OK, { comments, pagination });
 }
 
 async function getCommentReplies(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
-
   const replies = await commentService.getCommentReplies({
     parentCommentId: req.params.commentId,
-    page,
-    limit,
+    cursor: req.query.cursor,
+    limit: req.query.limit,
   });
 
   return sendSuccess(res, HTTP_STATUS.OK, { replies });
@@ -75,18 +69,15 @@ async function deleteComment(req, res) {
 }
 
 async function getCommentsFeed(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
-  const feedType = req.query.feed || 'new';
-
-  const comments = await commentService.getCommentsFeed({
-    feedType,
-    page,
-    limit,
+  const { comments, pagination } = await commentService.getCommentsFeed({
+    feedType: req.query.feed,
+    cursor: req.query.cursor,
+    limit: req.query.limit,
   });
 
   return sendSuccess(res, HTTP_STATUS.OK, {
     comments,
+    pagination,
   });
 }
 

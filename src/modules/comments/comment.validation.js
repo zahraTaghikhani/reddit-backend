@@ -1,4 +1,7 @@
 const { z } = require('zod');
+const {
+  cursorPaginationSchema,
+} = require('../../shared/validation/pagination.validation');
 
 const bodyRules = z
   .string({
@@ -20,8 +23,16 @@ const updateCommentSchema = z.object({
   body: bodyRules,
 });
 
+const commentsFeedSchema = z
+  .object({
+    feed: z.enum(['new', 'old', 'active']).default('new'),
+  })
+  .merge(cursorPaginationSchema)
+  .strict();
+
 module.exports = {
   createCommentSchema,
   createReplySchema,
   updateCommentSchema,
+  commentsFeedSchema,
 };

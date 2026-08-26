@@ -9,7 +9,9 @@ const toCommentResponse = require('./comment.mapper');
 
 const { findPostById, findActivePostById } = require('../posts/post.query');
 const { findActiveUserById } = require('../users/user.query');
-const { findActiveCommunityById } = require('../communities/community.query');
+
+const cursorPaginate = require('../../utils/pagination/cursorPagination.util');
+const cursorOrderings = require('../../constants/cursorOrderings');
 
 async function createComment({ authorId, postId, body }) {
   const author = await findActiveUserById(authorId);
@@ -117,42 +119,64 @@ async function createReply({ authorId, parentCommentId, body }) {
   };
 }
 
-async function getPostComments({ postId, page = 1, limit = 10 }) {
-  // Find any post
+async function getPostComments({ postId, cursor, limit = 10 }) {
+  // Find any post.
   const post = await findPostById(postId);
+
   if (!post) {
     throw new AppError(ERROR_CODES.POST_NOT_FOUND);
   }
 
-  const skip = (page - 1) * limit;
+  const result = await cursorPaginate({
+    model: Comment,
 
-  const comments = await Comment.find({ postId, parentId: null })
-    .populate('authorId', '_id username avatarUrl status')
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(limit)
-    .lean();
+    filter: {
+      postId,
+      parentId: null,
+    },
 
-  return comments.map(toCommentResponse);
+    cursor,
+    limit,
+
+    ordering: cursorOrderings.createdAtDesc,
+
+    populate: {
+      path: 'authorId',
+      select: '_id username avatarUrl status',
+    },
+  });
+
+  return {
+    comments: result.items.map(toCommentResponse),
+    pagination: result.pagination,
+  };
 }
 
-async function getCommentReplies({ parentCommentId, page = 1, limit = 10 }) {
+async function getCommentReplies({ parentCommentId, cursor, limit = 10 }) {
   // Find the comment (active/inactive)
   const parentComment = await Comment.findById(parentCommentId).lean();
+
   if (!parentComment) {
     throw new AppError(ERROR_CODES.COMMENT_NOT_FOUND);
   }
 
-  const skip = (page - 1) * limit;
+  const result = await cursorPaginate({
+    model: Post,
 
-  const replies = await Comment.find({ parentId: parentComment._id })
-    .populate('authorId', '_id username avatarUrl status')
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(limit)
-    .lean();
+    filter: {
+      parentId: parentComment._id,
+    },
 
-  return replies.map(toCommentResponse);
+    cursor,
+    limit,
+
+    ordering: cursorOrderings.createdAtDesc,
+
+    populate: {
+      path: 'authorId',
+      select: '_id username avatarUrl',
+    },
+  });
 }
 
 async function updateComment({ comment, authorId }, { body }) {
@@ -230,38 +254,48 @@ async function deleteComment({ comment, authorId }) {
   }
 }
 
-async function getCommentsFeed({ feedType, page = 1, limit = 10 }) {
-  const skip = (page - 1) * limit;
-
-  let sortQuery;
+async function getCommentsFeed({ feedType, cursor, limit = 10 }) {
+  let ordering;
 
   switch (feedType) {
     case 'new':
-      sortQuery = { createdAt: -1 };
+      ordering = cursorOrderings.createdAtDesc;
       break;
 
     case 'old':
-      sortQuery = { createdAt: 1 };
+      ordering = cursorOrderings.createdAtAsc;
       break;
 
     case 'active':
-      sortQuery = { lastActivityAt: -1 };
+      ordering = cursorOrderings.lastActivityAtDesc;
       break;
 
     default:
       throw new AppError(ERROR_CODES.INVALID_FEED_TYPE);
   }
 
-  const comments = await Comment.find({
-    status: 'active',
-  })
-    .populate('authorId', '_id username avatarUrl status')
-    .sort(sortQuery)
-    .skip(skip)
-    .limit(limit)
-    .lean();
+  const result = await cursorPaginate({
+    model: Comment,
 
-  return comments.map(toCommentResponse);
+    filter: {
+      status: 'active',
+    },
+
+    cursor,
+    limit,
+
+    ordering,
+
+    populate: {
+      path: 'authorId',
+      select: '_id username avatarUrl status',
+    },
+  });
+
+  return {
+    comments: result.items.map(toCommentResponse),
+    pagination: result.pagination,
+  };
 }
 
 async function voteComment({ voterId, commentId, direction }) {

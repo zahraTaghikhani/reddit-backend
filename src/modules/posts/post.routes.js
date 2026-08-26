@@ -8,6 +8,9 @@ const commentController = require('../comments/comment.controller');
 
 const postSchemas = require('./post.validation');
 const commentSchemas = require('../comments/comment.validation');
+const {
+  cursorPaginationSchema,
+} = require('../../shared/validation/pagination.validation');
 
 const authenticate = require('../../middlewares/authenticate.middleware');
 const validate = require('../../middlewares/validate.middleware');
@@ -35,7 +38,11 @@ router.post('/:id/downvote', authenticate, postController.downvotePost);
 
 router.get('/', postController.getPostsFeed);
 router.get('/:id', postController.getPostById);
-router.get('/:postId/comments', commentController.getPostComments);
+router.get(
+  '/:postId/comments',
+  validate({ query: cursorPaginationSchema }),
+  commentController.getPostComments,
+);
 
 router.patch(
   '/:id',
