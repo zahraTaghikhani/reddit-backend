@@ -10,6 +10,9 @@ const {
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
 
+const cursorPaginate = require('../../utils/pagination/cursorPagination.util');
+const cursorOrderings = require('../../constants/cursorOrderings');
+
 async function followUser({ followerId, followingUsername }) {
   const follower = await findActiveUserById(followerId);
   if (!follower) {
@@ -87,48 +90,67 @@ async function unfollowUser({ followerId, followingUsername }) {
   return toSafeUser(followingUser);
 }
 
-async function getUserFollowers({ username, page = 1, limit = 10 }) {
+async function getUserFollowers({ username, cursor, limit = 10 }) {
   const user = await findActiveUserByUsername(username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
-  const skip = (page - 1) * limit;
+  const result = await cursorPaginate({
+    model: Follow,
 
-  const followers = await Follow.find({
-    followingId: user._id,
-  })
-    .populate('followerId', '_id username avatarUrl status')
-    .sort({ followedAt: -1 })
-    .skip(skip)
-    .limit(limit)
-    .lean();
+    filter: {
+      followingId: user._id,
+    },
 
-  return followers.map((f) => toSafeUser(f.followerId));
+    cursor,
+    limit,
+
+    ordering: cursorOrderings.followedAtDesc,
+
+    populate: {
+      path: 'followerId',
+      select: '_id username avatarUrl status',
+    },
+  });
+
+  return {
+    followers: result.items.map((follow) => toSafeUser(follow.followerId)),
+    pagination: result.pagination,
+  };
 }
 
-async function getUserFollowings({ username, page = 1, limit = 10 }) {
+async function getUserFollowings({ username, cursor, limit = 10 }) {
   const user = await findActiveUserByUsername(username);
 
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
-  const skip = (page - 1) * limit;
+  const result = await cursorPaginate({
+    model: Follow,
 
-  const followings = await Follow.find({
-    followerId: user._id,
-  })
-    .populate('followingId', '_id username avatarUrl status')
-    .sort({ followedAt: -1 })
-    .skip(skip)
-    .limit(limit)
-    .lean();
+    filter: {
+      followerId: user._id,
+    },
 
-  return followings.map((f) => toSafeUser(f.followingId));
+    cursor,
+    limit,
+
+    ordering: cursorOrderings.followedAtDesc,
+
+    populate: {
+      path: 'followingId',
+      select: '_id username avatarUrl status',
+    },
+  });
+
+  return {
+    followings: result.items.map((follow) => toSafeUser(follow.followingId)),
+    pagination: result.pagination,
+  };
 }
-
 module.exports = {
   followUser,
   unfollowUser,

@@ -11,6 +11,9 @@ const sanitizeBody = require('../../middlewares/sanitizeBody.middleware');
 const validate = require('../../middlewares/validate.middleware');
 
 const userSchemas = require('./user.validation');
+const {
+  cursorPaginationSchema,
+} = require('../../shared/validation/pagination.validation');
 
 // User creation
 router.post(
@@ -48,9 +51,17 @@ router.get('/:username/posts', userControllers.getUserPosts);
 
 router.get('/:username/communities', userControllers.getUserJoinedCommunities);
 
-router.get('/:username/followers', followController.getUserFollowers);
+router.get(
+  '/:username/followers',
+  validate({ query: cursorPaginationSchema }),
+  followController.getUserFollowers,
+);
 
-router.get('/:username/followings', followController.getUserFollowings);
+router.get(
+  '/:username/followings',
+  validate({ query: cursorPaginationSchema }),
+  followController.getUserFollowings,
+);
 
 router.post('/:username/follow', authenticate, followController.followUser);
 

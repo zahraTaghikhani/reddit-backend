@@ -34,36 +34,28 @@ async function unfollowUser(req, res) {
 }
 
 async function getUserFollowers(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
-
-  const username = req.params.username;
-
-  const followers = await followService.getUserFollowers({
-    username,
-    page,
-    limit,
+  const { followers, pagination } = await followService.getUserFollowers({
+    username: req.params.username,
+    cursor: req.query.cursor,
+    limit: req.query.limit,
   });
 
   return sendSuccess(res, HTTP_STATUS.OK, {
     followers,
+    pagination,
   });
 }
 
 async function getUserFollowings(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
-
-  const username = req.params.username;
-
-  const followings = await followService.getUserFollowings({
-    username,
-    page,
-    limit,
+  const { followings, pagination } = await followService.getUserFollowings({
+    username: req.params.username,
+    cursor: req.query.cursor,
+    limit: req.query.limit,
   });
 
   return sendSuccess(res, HTTP_STATUS.OK, {
     followings,
+    pagination,
   });
 }
 
