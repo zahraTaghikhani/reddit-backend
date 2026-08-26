@@ -6,6 +6,9 @@ const Community = require('./community.model');
 const communityController = require('./community.controller');
 
 const communitySchemas = require('./community.validation');
+const {
+  cursorPaginationSchema,
+} = require('../../shared/validation/pagination.validation');
 
 const authenticate = require('../../middlewares/authenticate.middleware');
 const authorizeResourceAccess = require('../../middlewares/authorizeResourceAccess.middleware');
@@ -24,13 +27,25 @@ router.post('/:name/join', authenticate, communityController.joinCommunity);
 
 router.delete('/:name/join', authenticate, communityController.leaveCommunity);
 
-router.get('/', communityController.getCommunitiesFeed);
+router.get(
+  '/',
+  validate({ query: communitySchemas.communityFeedSchema }),
+  communityController.getCommunitiesFeed,
+);
 
 router.get('/:name', communityController.getCommunityByName);
 
-router.get('/:name/posts', communityController.getCommunityPosts);
+router.get(
+  '/:name/posts',
+  validate({ query: cursorPaginationSchema }),
+  communityController.getCommunityPosts,
+);
 
-router.get('/:name/members', communityController.getCommunityMembers);
+router.get(
+  '/:name/members',
+  validate({ query: cursorPaginationSchema }),
+  communityController.getCommunityMembers,
+);
 
 router.patch(
   '/:name',

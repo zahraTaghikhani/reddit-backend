@@ -25,31 +25,28 @@ async function getCommunityByName(req, res) {
 }
 
 async function getCommunityPosts(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
-
-  const posts = await communityService.getCommunityPosts({
+  const { posts, pagination } = await communityService.getCommunityPosts({
     communityName: req.params.name,
-    page,
-    limit,
+    cursor: req.query.cursor,
+    limit: req.query.limit,
   });
 
-  return sendSuccess(res, HTTP_STATUS.OK, { posts });
+  return sendSuccess(res, HTTP_STATUS.OK, { posts, pagination });
 }
 
 async function getCommunitiesFeed(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
+  console.log(req.originalUrl);
+  console.log(req.query);
 
-  const feedType = req.query.feed || 'new';
+  const { communities, pagination } = await communityService.getCommunitiesFeed(
+    {
+      feedType: req.query.feed,
+      cursor: req.query.cursor,
+      limit: req.query.limit,
+    },
+  );
 
-  const communities = await communityService.getCommunitiesFeed({
-    feedType,
-    page,
-    limit,
-  });
-
-  return sendSuccess(res, HTTP_STATUS.OK, { communities });
+  return sendSuccess(res, HTTP_STATUS.OK, { communities, pagination });
 }
 
 async function updateCommunity(req, res) {
@@ -94,18 +91,13 @@ async function leaveCommunity(req, res) {
 }
 
 async function getCommunityMembers(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
-
-  const communityName = req.params.name;
-
-  const members = await communityService.getCommunityMembers({
-    communityName,
-    page,
-    limit,
+  const { members, pagination } = await communityService.getCommunityMembers({
+    communityName: req.params.name,
+    cursor: req.query.cursor,
+    limit: req.query.limit,
   });
 
-  return sendSuccess(res, HTTP_STATUS.OK, { members });
+  return sendSuccess(res, HTTP_STATUS.OK, { members, pagination });
 }
 
 module.exports = {

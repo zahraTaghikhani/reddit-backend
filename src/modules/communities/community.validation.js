@@ -1,4 +1,7 @@
 const { z } = require('zod');
+const {
+  cursorPaginationSchema,
+} = require('../../shared/validation/pagination.validation');
 
 const nameRules = z
   .string({
@@ -46,7 +49,15 @@ const updateCommunitySchema = z
     },
   );
 
+const communityFeedSchema = z
+  .object({
+    feed: z.enum(['new', 'old', 'active']).default('new'),
+  })
+  .merge(cursorPaginationSchema)
+  .strict();
+
 module.exports = {
   createCommunitySchema,
   updateCommunitySchema,
+  communityFeedSchema,
 };

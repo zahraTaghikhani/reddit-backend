@@ -15,8 +15,11 @@ const {
 const { findActiveUserById } = require('../users/user.query');
 
 const toCommunityResponse = require('./community.mapper');
-const { toSafeUser } = require('../users/user.mapper');
 const toPostResponse = require('../posts/post.mapper');
+const { toSafeUser } = require('../users/user.mapper');
+
+const cursorPaginate = require('../../utils/pagination/cursorPagination.util');
+const cursorOrderings = require('../../constants/cursorOrderings');
 
 async function createCommunity({ createdBy, name, description, banner }) {
   const user = await findActiveUserById(createdBy);
@@ -52,57 +55,75 @@ async function getCommunityByName(name) {
   return toCommunityResponse(community);
 }
 
-async function getCommunityPosts({ communityName, page = 1, limit = 10 }) {
+async function getCommunityPosts({ communityName, cursor, limit = 20 }) {
   const community = await findActiveCommunityByName(communityName);
 
   if (!community) {
     throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND);
   }
 
-  const skip = (page - 1) * limit;
+  const result = await cursorPaginate({
+    model: Post,
 
-  const posts = await Post.find({
-    communityId: community._id,
-    status: 'active',
-  })
-    .populate('authorId', '_id username avatarUrl status')
-    .sort({ createdAt: -1 })
-    .skip(skip)
-    .limit(limit)
-    .lean();
+    filter: {
+      communityId: community._id,
+      status: 'active',
+    },
 
-  return posts.map(toPostResponse);
+    cursor,
+    limit,
+
+    ordering: cursorOrderings.createdAtDesc,
+
+    populate: {
+      path: 'authorId',
+      select: '_id username avatarUrl status',
+    },
+  });
+
+  return {
+    posts: result.items.map(toPostResponse),
+    pagination: result.pagination,
+  };
 }
 
-async function getCommunitiesFeed({ feedType, page = 1, limit = 10 }) {
-  const skip = (page - 1) * limit;
-
-  let sortQuery;
+async function getCommunitiesFeed({ feedType, cursor, limit = 10 }) {
+  let ordering;
 
   switch (feedType) {
     case 'new':
-      sortQuery = { createdAt: -1 };
+      ordering = cursorOrderings.createdAtDesc;
       break;
 
     case 'old':
-      sortQuery = { createdAt: 1 };
+      ordering = cursorOrderings.createdAtAsc;
       break;
 
     case 'active':
-      sortQuery = { lastActivityAt: -1 };
+      ordering = cursorOrderings.lastActivityAtDesc;
       break;
 
     default:
       throw new AppError(ERROR_CODES.INVALID_FEED_TYPE);
   }
 
-  const communities = await Community.find({ status: 'active' })
-    .sort(sortQuery)
-    .skip(skip)
-    .limit(limit)
-    .lean();
+  const result = await cursorPaginate({
+    model: Community,
 
-  return communities.map(toCommunityResponse);
+    filter: {
+      status: 'active',
+    },
+
+    cursor,
+    limit,
+
+    ordering,
+  });
+
+  return {
+    communities: result.items.map(toCommunityResponse),
+    pagination: result.pagination,
+  };
 }
 
 async function updateCommunity(community, { description, banner }) {
@@ -227,23 +248,35 @@ async function leaveCommunity({ userId, communityName }) {
   return toCommunityResponse(updatedCommunity);
 }
 
-async function getCommunityMembers({ communityName, page = 1, limit = 10 }) {
+async function getCommunityMembers({ communityName, cursor, limit = 10 }) {
   const community = await findCommunityByName(communityName);
 
   if (!community) {
     throw new AppError(ERROR_CODES.COMMUNITY_NOT_FOUND);
   }
 
-  const skip = (page - 1) * limit;
+  const result = await cursorPaginate({
+    model: CommunityMembership,
 
-  const members = await CommunityMembership.find({ communityId: community._id })
-    .populate('userId', '_id username avatarUrl status')
-    .sort({ joinedAt: -1 })
-    .skip(skip)
-    .limit(limit)
-    .lean();
+    filter: {
+      communityId: community._id,
+    },
 
-  return members.map((m) => toSafeUser(m.userId));
+    cursor,
+    limit,
+
+    ordering: cursorOrderings.joinedAtDesc,
+
+    populate: {
+      path: 'userId',
+      select: '_id username avatarUrl status',
+    },
+  });
+
+  return {
+    members: result.items.map((member) => toSafeUser(member.userId)),
+    pagination: result.pagination,
+  };
 }
 
 module.exports = {
