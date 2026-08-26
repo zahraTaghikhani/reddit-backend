@@ -39,6 +39,7 @@ router.patch(
 router.get(
   '/me/communities',
   authenticate,
+  validate({ query: cursorPaginationSchema }),
   userControllers.getMyJoinedCommunities,
 );
 
@@ -47,9 +48,17 @@ router.delete('/me', authenticate, userControllers.deleteAccount);
 // Public user resources
 router.get('/:username', userControllers.getUserByUsername);
 
-router.get('/:username/posts', userControllers.getUserPosts);
+router.get(
+  '/:username/posts',
+  validate({ query: cursorPaginationSchema }),
+  userControllers.getUserPosts,
+);
 
-router.get('/:username/communities', userControllers.getUserJoinedCommunities);
+router.get(
+  '/:username/communities',
+  validate({ query: cursorPaginationSchema }),
+  userControllers.getUserJoinedCommunities,
+);
 
 router.get(
   '/:username/followers',

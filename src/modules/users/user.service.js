@@ -21,18 +21,35 @@ const {
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
 
+const cursorPaginate = require('../../utils/pagination/cursorPagination.util');
+const cursorOrderings = require('../../constants/cursorOrderings');
+
 // Helpers
-async function fetchJoinedCommunities(userId, page, limit) {
-  const skip = (page - 1) * limit;
+async function fetchJoinedCommunities({ userId, cursor, limit = 10 }) {
+  const result = await cursorPaginate({
+    model: CommunityMembership,
 
-  const communities = await CommunityMembership.find({ userId })
-    .populate('communityId', '_id name banner')
-    .sort({ joinedAt: -1 })
-    .skip(skip)
-    .limit(limit)
-    .lean();
+    filter: {
+      userId,
+    },
 
-  return communities.map((c) => toCommunityResponse(c.communityId));
+    cursor,
+    limit,
+
+    ordering: cursorOrderings.joinedAtDesc,
+
+    populate: {
+      path: 'communityId',
+      select: '_id name banner createdBy',
+    },
+  });
+
+  return {
+    communities: result.items.map((membership) =>
+      toCommunityResponse(membership.communityId),
+    ),
+    pagination: result.pagination,
+  };
 }
 
 // Services
@@ -217,22 +234,32 @@ async function deleteAccount(userId) {
   return true;
 }
 
-async function getUserJoinedCommunities({ userId, page = 1, limit = 10 }) {
-  const user = await findUserById(userId);
+async function getUserJoinedCommunities({ username, cursor, limit = 10 }) {
+  const user = await findActiveUserByUsername(username);
+
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
-  return fetchJoinedCommunities(userId, page, limit);
+  return fetchJoinedCommunities({
+    userId: user._id,
+    cursor,
+    limit,
+  });
 }
 
-async function getMyJoinedCommunities({ userId, page = 1, limit = 10 }) {
+async function getMyJoinedCommunities({ userId, cursor, limit = 10 }) {
   const user = await findActiveUserById(userId);
+
   if (!user) {
     throw new AppError(ERROR_CODES.USER_NOT_FOUND);
   }
 
-  return fetchJoinedCommunities(userId, page, limit);
+  return fetchJoinedCommunities({
+    userId: user._id,
+    cursor,
+    limit,
+  });
 }
 
 module.exports = {

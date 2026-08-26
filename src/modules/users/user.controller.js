@@ -27,16 +27,13 @@ async function updateProfile(req, res) {
 }
 
 async function getUserPosts(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
-
-  const posts = await userService.getUserPosts({
+  const { posts, pagination } = await userService.getUserPosts({
     username: req.params.username,
-    page,
-    limit,
+    cursor: req.query.cursor,
+    limit: req.query.limit,
   });
 
-  return sendSuccess(res, HTTP_STATUS.OK, { posts });
+  return sendSuccess(res, HTTP_STATUS.OK, { posts, pagination });
 }
 
 async function getUserByUsername(req, res) {
@@ -83,34 +80,24 @@ async function deleteAccount(req, res) {
 }
 
 async function getMyJoinedCommunities(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
-
-  const userId = req.user.sub;
-
   const communities = await userService.getMyJoinedCommunities({
-    userId,
-    page,
-    limit,
+    userId: req.user.sub,
+    cursor: req.query.cursor,
+    limit: req.query.limit,
   });
 
   return sendSuccess(res, HTTP_STATUS.OK, { communities });
 }
 
 async function getUserJoinedCommunities(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
+  const { communities, pagination } =
+    await userService.getUserJoinedCommunities({
+      username: req.params.username,
+      cursor: req.query.cursor,
+      limit: req.query.limit,
+    });
 
-  const user = await userService.getUserByUsername(req.params.username);
-  const userId = user.id;
-
-  const communities = await userService.getUserJoinedCommunities({
-    userId,
-    page,
-    limit,
-  });
-
-  return sendSuccess(res, HTTP_STATUS.OK, { communities });
+  return sendSuccess(res, HTTP_STATUS.OK, { communities, pagination });
 }
 
 module.exports = {
