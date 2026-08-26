@@ -1,5 +1,6 @@
 const AppError = require('../../errors/AppError');
 const ERROR_CODES = require('../../errors/errorCodes');
+
 const {
   cursorSchemas,
 } = require('../../shared/validation/pagination.validation');
@@ -31,7 +32,7 @@ function encodeCursor({ ordering, values, id }) {
   return Buffer.from(JSON.stringify(result.data)).toString('base64url');
 }
 
-function decodeCursor(cursor) {
+function decodeCursor(cursor, ordering) {
   let decoded;
 
   try {
@@ -52,6 +53,12 @@ function decodeCursor(cursor) {
     throwInvalidCursor(result.error.issues);
   }
 
+  // A cursor generated for another ordering cannot
+  // be reused with the current request.
+  if (result.data.sort !== ordering.key) {
+    throwInvalidCursorMessage('Cursor does not match the requested ordering.');
+  }
+
   return result.data;
 }
 
@@ -69,6 +76,15 @@ function throwInvalidCursor(issues = null) {
       ];
 
   throw new AppError(ERROR_CODES.VALIDATION_FAILED, null, details);
+}
+
+function throwInvalidCursorMessage(message) {
+  throw new AppError(ERROR_CODES.VALIDATION_FAILED, null, [
+    {
+      path: 'cursor',
+      message,
+    },
+  ]);
 }
 
 module.exports = {

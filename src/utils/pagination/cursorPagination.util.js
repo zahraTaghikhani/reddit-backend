@@ -10,7 +10,7 @@ async function cursorPaginate({
 }) {
   validatePaginationConfig(ordering);
 
-  const decodedCursor = cursor ? decodeCursor(cursor) : null;
+  const decodedCursor = cursor ? decodeCursor(cursor, ordering) : null;
 
   let query = { ...filter };
 
@@ -118,7 +118,6 @@ function buildCursorCondition({ cursor, fields }) {
 
     conditions.push({
       ...equalityConditions,
-
       [currentField.name]: {
         [operator]: cursor.values[currentField.name],
       },
@@ -140,7 +139,6 @@ function buildCursorCondition({ cursor, fields }) {
 
   conditions.push({
     ...idEqualityConditions,
-
     _id: {
       [idOperator]: cursor.id,
     },
