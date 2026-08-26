@@ -16,6 +16,9 @@ const {
 const { generatePostSlug } = require('../../utils/slug.util');
 const toPostResponse = require('./post.mapper');
 
+const cursorPaginate = require('../../utils/pagination/cursorPagination.util');
+const cursorOrderings = require('../../constants/cursorOrderings');
+
 async function createPost({ authorId, title, body, communityId }) {
   const author = await findActiveUserById(authorId);
   if (!author) {
@@ -67,39 +70,89 @@ async function getPostById(id) {
   return toPostResponse(post);
 }
 
-async function getPostsFeed({ feedType, page = 1, limit = 10 }) {
-  const skip = (page - 1) * limit;
+// async function getPostsFeed({ feedType, page = 1, limit = 10 }) {
+//   const skip = (page - 1) * limit;
 
-  let sortQuery;
+//   let sortQuery;
+
+//   switch (feedType) {
+//     case 'new':
+//       sortQuery = { createdAt: -1 };
+//       break;
+
+//     case 'old':
+//       sortQuery = { createdAt: 1 };
+//       break;
+
+//     case 'active':
+//       sortQuery = { lastActivityAt: -1 };
+//       break;
+
+//     default:
+//       throw new AppError(ERROR_CODES.INVALID_FEED_TYPE);
+//   }
+
+//   const posts = await Post.find({
+//     status: 'active',
+//   })
+//     .populate('authorId', '_id username avatarUrl status')
+//     .populate('communityId', '_id name banner')
+//     .sort(sortQuery)
+//     .skip(skip)
+//     .limit(limit)
+//     .lean();
+
+//   return posts.map(toPostResponse);
+// }
+
+async function getPostsFeed({ feedType, cursor, limit = 10 }) {
+  let ordering;
 
   switch (feedType) {
     case 'new':
-      sortQuery = { createdAt: -1 };
+      ordering = cursorOrderings.createdAtDesc;
       break;
 
     case 'old':
-      sortQuery = { createdAt: 1 };
+      ordering = cursorOrderings.createdAtAsc;
       break;
 
     case 'active':
-      sortQuery = { lastActivityAt: -1 };
+      ordering = cursorOrderings.lastActivityAtDesc;
       break;
 
     default:
       throw new AppError(ERROR_CODES.INVALID_FEED_TYPE);
   }
 
-  const posts = await Post.find({
-    status: 'active',
-  })
-    .populate('authorId', '_id username avatarUrl status')
-    .populate('communityId', '_id name banner')
-    .sort(sortQuery)
-    .skip(skip)
-    .limit(limit)
-    .lean();
+  const result = await cursorPaginate({
+    model: Post,
 
-  return posts.map(toPostResponse);
+    filter: {
+      status: 'active',
+    },
+
+    cursor,
+    limit,
+
+    ordering,
+
+    populate: [
+      {
+        path: 'authorId',
+        select: '_id username avatarUrl status',
+      },
+      {
+        path: 'communityId',
+        select: '_id name banner',
+      },
+    ],
+  });
+
+  return {
+    posts: result.items.map(toPostResponse),
+    pagination: result.pagination,
+  };
 }
 
 async function updatePost(post, { title, body }) {

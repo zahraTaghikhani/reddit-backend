@@ -28,17 +28,13 @@ async function getPostById(req, res) {
 }
 
 async function getPostsFeed(req, res) {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 10;
-  const feed = req.query.feed || 'new';
-
-  const posts = await postService.getPostsFeed({
-    feedType: feed,
-    page,
-    limit,
+  const { posts, pagination } = await postService.getPostsFeed({
+    feedType: req.query.feed,
+    cursor: req.query.cursor,
+    limit: req.query.limit,
   });
 
-  return sendSuccess(res, HTTP_STATUS.OK, { posts });
+  return sendSuccess(res, HTTP_STATUS.OK, { posts, pagination });
 }
 async function updatePost(req, res) {
   const post = await postService.updatePost(req.resource, req.body);

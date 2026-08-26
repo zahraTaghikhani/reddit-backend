@@ -16,6 +16,7 @@ const authenticate = require('../../middlewares/authenticate.middleware');
 const validate = require('../../middlewares/validate.middleware');
 const authorizeResourceAccess = require('../../middlewares/authorizeResourceAccess.middleware');
 const sanitizeBody = require('../../middlewares/sanitizeBody.middleware');
+const { query } = require('express');
 
 router.post(
   '/',
@@ -36,7 +37,11 @@ router.post(
 router.post('/:id/upvote', authenticate, postController.upvotePost);
 router.post('/:id/downvote', authenticate, postController.downvotePost);
 
-router.get('/', postController.getPostsFeed);
+router.get(
+  '/',
+  validate({ query: postSchemas.postsFeedSchema }),
+  postController.getPostsFeed,
+);
 router.get('/:id', postController.getPostById);
 router.get(
   '/:postId/comments',

@@ -1,5 +1,8 @@
 const { z } = require('zod');
 const mongoose = require('mongoose');
+const {
+  cursorPaginationSchema,
+} = require('../../shared/validation/pagination.validation');
 
 const titleRules = z
   .string({
@@ -46,7 +49,15 @@ const updatePostSchema = z
     message: 'At least one field must be provided',
   });
 
+const postsFeedSchema = z
+  .object({
+    feed: z.enum(['new', 'old', 'active']).default('new'),
+  })
+  .merge(cursorPaginationSchema)
+  .strict();
+
 module.exports = {
   createPostSchema,
   updatePostSchema,
+  postsFeedSchema,
 };
